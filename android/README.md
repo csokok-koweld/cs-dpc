@@ -19,7 +19,12 @@
 - 파일 선택(`<input type=file>` 사진/촬영) → 갤러리 선택창 연결
 
 ## 빌드
-GitHub Actions(`.github/workflows/android.yml`)가 `main` push 시 Gradle 8.7 + JDK 17로 `assembleDebug`를 실행하고
-APK를 아티팩트로 올립니다. `android-v*` 태그를 push하면 GitHub Release에 `CS-DPC-remote.apk`를 첨부합니다.
+빌드 정의는 `android/ci/android.yml`에 있습니다. 저장소 쓰기 토큰(Pickle GitHub 연결)에 GitHub App `workflows` 권한이 없어
+`.github/workflows/android.yml` 위치로는 올리지 못했습니다. GitHub 웹에서 새 파일 `.github/workflows/android.yml`로
+이 파일 내용을 붙여 넣으면 `main` push 시 Gradle 8.7 + JDK 17로 `assembleDebug`를 실행해 APK를 아티팩트로 올리고,
+`android-v*` 태그를 push하면 GitHub Release에 `CS-DPC-remote.apk`를 첨부합니다.
 
 로컬 빌드: `android/` 폴더에서 `gradle assembleDebug` (Gradle 8.7+, JDK 17, Android SDK 34).
+
+## 배포
+- Release `android-v1.0`: https://github.com/csokok-koweld/cs-dpc/releases/download/android-v1.0/CS-DPC-remote.apk
