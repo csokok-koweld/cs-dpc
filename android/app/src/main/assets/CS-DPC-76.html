@@ -50,6 +50,13 @@
     border-radius: 10px;
     gap: 8px;
   }
+  .brand-left { align-items: center; gap: 7px; }
+  .brand-mark { display: inline-flex; align-items: center; }
+  .brand-name {
+    font: 800 15px var(--font-num); color: #f1f5f9; letter-spacing: .5px;
+    display: inline-flex; align-items: baseline; gap: 6px;
+  }
+  .brand-name small { font: 800 9.5px var(--font-num); color: #94a3b8; letter-spacing: 1.4px; }
   .brand-left {
     display: flex;
     align-items: center;
@@ -147,6 +154,22 @@
     box-shadow: inset 0 0 0 1px #1e252e;
     min-width: 0;
   }
+  /* ---- 화면 프레임 통일: 탭을 바꿔도 같은 크기 ---- */
+  body .app-shell { height: 100dvh; box-sizing: border-box; }
+  body .lcd-bezel {
+    flex: 1 1 auto !important; aspect-ratio: auto !important;
+    min-height: 0 !important; height: auto !important;
+    display: flex; flex-direction: column;
+  }
+  body .lcd-screen { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden; }
+  /* 상단바 높이 고정 — 탭마다 내용이 달라도 프레임 높이가 같게 */
+  .lcd-topbar { height: 50px; min-height: 50px; max-height: 50px; overflow: hidden; align-content: center; flex: 0 0 auto; }
+  .brand-bar, .footer-bar { flex: 0 0 auto; }
+  @media (max-width: 470px) { .lcd-topbar { height: 69px; min-height: 69px; max-height: 69px; } #btnLang { display: none !important; } }
+  .lcd-main, .lcd-setting, .lcd-rs232, .lcd-graph, .lcd-camera, .lcd-multipass {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .lcdmm-ctl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .lcd-screen {
     background: #14181e;
     border-radius: 9px;
@@ -174,7 +197,7 @@
   }
   .pass-tag { color: var(--green); font-weight: 700; }
   .pass-val { font-weight: 800; font-size: 13px; color: #fff; }
-  .fw-ver { color: var(--muted); font-size: 10px; }
+  .fw-ver { color: var(--muted); font-size: 10px; min-width: 36px; display: inline-block; }
   .csdpc-pill {
     background: var(--yellow);
     color: #111;
@@ -414,6 +437,32 @@
     grid-template-columns: 1.35fr 1fr;
     gap: 7px;
   }
+  .cam-mini-btn {
+    font: 800 8.5px var(--font-num); letter-spacing: .3px;
+    padding: 1px 6px; border-radius: 5px; cursor: pointer;
+    border: 1px solid #33475d; background: #141c26; color: #8fb3cf;
+  }
+  .cam-mini-btn.on { background: #0e7490; border-color: #22d3ee; color: #ecfeff; }
+  #camBig {
+    position: fixed; z-index: 9997; display: none; overflow: hidden;
+    background: #000; border: 1.5px solid #38bdf8; border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.6);
+  }
+  #camBig canvas { display: block; width: 100%; height: 100%; }
+  #camBigTag {
+    position: absolute; left: 6px; bottom: 5px;
+    font: 800 9px var(--font-num); color: #e6f3ff;
+    background: rgba(3,10,16,.62); padding: 1px 6px; border-radius: 4px;
+  }
+  #camBigClose {
+    position: absolute; right: 4px; top: 3px; width: 20px; height: 20px;
+    border-radius: 50%; border: 0; background: rgba(3,10,16,.7);
+    color: #cbd5e1; font-size: 14px; line-height: 1; cursor: pointer;
+  }
+  .weave-calc {
+    font: 800 9px var(--font-num); color: #a78bfa; white-space: nowrap;
+    letter-spacing: -0.2px;
+  }
   .val-step-row {
     display: flex;
     align-items: center;
@@ -647,7 +696,7 @@
   .lcd-multipass {
     display: none;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     padding: 8px;
   }
   .lcd-multipass.visible { display: flex; }
@@ -672,26 +721,104 @@
     color: var(--yellow);
   }
   #mpSvgBig {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
-    width: auto;
-    min-height: 150px;
+    width: 100%;
+    min-height: 210px;
     background: #0b1220;
     border: 1px solid var(--card-border);
     border-radius: 8px;
   }
-  .lcdmm-row { display: flex; gap: 4px; }
+  #mpSvgBig text, #mpSvg text {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    user-select: none;
+    letter-spacing: -0.15px;
+  }
+  #mpSvgBig .mp-bead, #mpSvg .mp-bead { cursor: pointer; }
+  .lcdmm-legend {
+    display: flex;
+    align-items: center;
+    gap: 3px 9px;
+    flex-wrap: wrap;
+    font: 700 12.5px/1.2 var(--font-num);
+    color: #a3b8cc;
+  }
+  .lcdmm-legend .lg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .lcdmm-legend .lg i {
+    width: 14px; height: 10px; border-radius: 3px; border: 1px solid;
+    display: inline-block; flex: 0 0 auto;
+  }
+  .lcdmm-legend .lgt { color: #7f93a8; }
+  /* ==== 세팅: 상태 띠 · 구간별 조절 ==== */
+  .set-strip {
+    display: flex; flex-wrap: wrap; gap: 3px 10px;
+    font: 700 9.5px var(--font-num); color: #8299b0;
+    padding: 4px 6px; margin-bottom: 4px;
+    background: #0e1824; border: 1px solid #26384a; border-radius: 7px;
+  }
+  .set-strip b { color: #cfe3f5; }
+  .set-strip { position: relative; padding-right: 132px; }
+  .lang-seg {
+    position: absolute; right: 4px; top: 3px;
+    display: flex; gap: 2px; background: #0a1420; border: 1px solid #2b3e52; border-radius: 6px; padding: 2px;
+  }
+  .lang-seg button {
+    font: 800 9px var(--font-num); color: #8ea4ba; background: transparent;
+    border: 0; border-radius: 4px; padding: 2px 5px; cursor: pointer; min-width: 20px;
+  }
+  .lang-seg button.on { background: #1d4ed8; color: #fff; }
+  .p-hint { font: 700 8px var(--font-num); color: #7e95ab; line-height: 1; }
+  .sec-backdrop {
+    position: fixed; inset: 0; z-index: 10050; display: none;
+    align-items: flex-end; justify-content: center;
+    background: rgba(2, 8, 14, .72);
+  }
+  .sec-backdrop.open { display: flex; }
+  .sec-sheet {
+    width: min(520px, 100%); max-height: 82vh; display: flex; flex-direction: column;
+    background: #101a26; border: 1px solid #2c4257; border-radius: 12px 12px 0 0;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; font: 800 11px var(--font-num); color: #dbe9f6; }
+  .sec-head span { font: 700 9.5px var(--font-num); color: #8fa6bc; }
+  .sec-cols, .sec-row {
+    display: grid; grid-template-columns: 34px repeat(3, 1fr); gap: 4px; align-items: center;
+  }
+  .sec-cols { font: 700 8.5px var(--font-num); color: #7f96ac; text-align: center; }
+  .sec-body { overflow-y: auto; display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+  .sec-row b { font: 800 10px var(--font-num); color: #9fb6cb; text-align: center; }
+  .sec-row button {
+    font: 800 11px var(--font-num); color: #e6f1fb; background: #16222f;
+    border: 1px solid #33475d; border-radius: 6px; padding: 7px 2px; cursor: pointer;
+  }
+  .sec-row button:active { background: #1d3b57; border-color: #38bdf8; }
+  .sec-foot { display: flex; gap: 5px; }
+  .sec-foot button {
+    flex: 1; font: 800 10.5px var(--font-num); color: #dce9f5; background: #16222f;
+    border: 1px solid #33475d; border-radius: 7px; padding: 9px 2px; cursor: pointer;
+  }
+  .sec-foot button.on { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+
+  .lcdmm-row { display: flex; gap: 4px; align-items: stretch; }
   .lcdmm-row button {
-    flex: 1;
-    font: 800 11px var(--font-num);
-    padding: 10px 2px;
+    flex: 1 1 0;
+    min-width: 0;
+    font: 800 12.5px/1.12 var(--font-num);
+    padding: 8px 1px;
     border-radius: 7px;
     border: 1px solid #3b4656;
     background: #16212c;
     color: #e5eef7;
     cursor: pointer;
+    white-space: nowrap;
   }
-  .lcdmm-legend { font: 600 9.5px var(--font-num); color: #64748b; line-height: 1.3; }
+  .lcdmm-row > button[data-proxy="mpTotalUp"], .lcdmm-row > button[data-proxy="mpTotalDn"] { flex: 1.22 1 0; font-size: 12px; }
+  .lcdmm-legend { font: 700 12.5px/1.2 var(--font-num); color: #a3b8cc; }
+  .lcdmm-legend .lg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .lcdmm-legend .lg i { width: 14px; height: 10px; border-radius: 3px; border: 1px solid; display: inline-block; flex: 0 0 auto; }
+  .lcdmm-legend .lgt { color: #7f93a8; }
 
 
   .param-row {
@@ -3149,6 +3276,33 @@
   .mp-view-btn { background:#141920; border:1px solid #3b4656; border-radius:5px; color:#93c5fd;
                  font-family: inherit; font-size: 9px; font-weight: 800; padding: 1px 5px; cursor: pointer; }
   .mp-view-btn.on { background:#1d4ed8; border-color:#60a5fa; color:#fff; }
+  /* 패스 진행 모드: 수동 / 세미오토 / 자동 — 3분할 세그먼트 */
+  .mp-mode {
+    display: flex; align-items: stretch; gap: 2px; min-width: 0;
+    background: #0c1622; border: 1px solid #33455a; border-radius: 7px; padding: 2px;
+  }
+  .mp-mode button {
+    flex: 1 1 0; min-width: 0;
+    font: 800 8.5px var(--font-num); color: #90a6bc;
+    background: transparent; border: 0; border-radius: 5px;
+    padding: 3px 1px; white-space: nowrap; cursor: pointer;
+    letter-spacing: -0.2px;
+  }
+  .mp-mode button.on[data-mode="manual"] { background: #334155; color: #f1f5f9; }
+  .mp-mode button.on[data-mode="semi"] { background: #b45309; color: #fff7ed; }
+  .mp-mode button.on[data-mode="auto"] { background: #1d4ed8; color: #eff6ff; }
+  .lcdmm-row .lcdmm-mode { flex: 3.3 1 0; align-self: stretch; }
+  .lcdmm-row .lcdmm-mode button {
+    flex: 1 1 0; min-width: 0; padding: 6px 0; font-size: 11px; line-height: 1.05;
+    border: 0; border-radius: 5px; background: transparent; color: #a9bccf;
+    letter-spacing: -0.4px; white-space: normal; word-break: keep-all; overflow-wrap: break-word;
+  }
+  body[data-lang="jp"] .lcdmm-row .lcdmm-mode button { word-break: break-all; letter-spacing: -0.5px; }
+  body[data-lang="en"] .lcdmm-row .lcdmm-mode button { font-size: 10px; letter-spacing: -0.2px; }
+  body[data-lang="cn"] .lcdmm-row .lcdmm-mode button { letter-spacing: -0.2px; }
+  .lcdmm-row .lcdmm-mode button.on[data-mode="manual"] { background: #334155; color: #f1f5f9; }
+  .lcdmm-row .lcdmm-mode button.on[data-mode="semi"] { background: #b45309; color: #fff7ed; }
+  .lcdmm-row .lcdmm-mode button.on[data-mode="auto"] { background: #1d4ed8; color: #eff6ff; }
   .mp-pill { background:#141920; border:1px solid #3b4656; border-radius:5px; padding:1px 5px;
              font-family: var(--font-num); font-size: 10px; font-weight: 800; color:#78c6ff; white-space:nowrap; }
 
@@ -3167,39 +3321,45 @@
     gap: 5px;
     align-items: stretch;
     flex: 1 1 auto;
-    min-height: 148px;
+    min-height: 170px;
+    position: relative;
   }
   .lcdmm-poswrap {
-    flex: 0 0 30%;
-    min-width: 72px;
-    max-width: 126px;
+    position: absolute;
+    right: 7px;
+    top: 7px;
+    width: 68px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    min-height: 0;
+    gap: 2px;
+    padding: 3px;
+    background: rgba(6, 14, 22, .84);
+    border: 1px solid #29405a;
+    border-radius: 8px;
+    backdrop-filter: blur(1px);
   }
   #mpPosSvg {
     width: 100%;
-    flex: 1 1 auto;
-    min-height: 0;
+    height: 68px;
     background: #0b1220;
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
+    border: 1px solid #24384c;
+    border-radius: 6px;
   }
   .lcdmm-poslbl {
     text-align: center;
-    font: 800 9.5px var(--font-num);
+    font: 800 8px var(--font-num);
     color: #fbbf24;
-    letter-spacing: .2px;
-    line-height: 1.18;
-    white-space: normal;
+    letter-spacing: 0;
+    line-height: 1.15;
+    white-space: nowrap;
     overflow: hidden;
-    min-height: 12px;
+    text-overflow: clip;
+    min-height: 10px;
   }
   .mp-joint-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
   .mp-joint-grid button {
-    font: 800 10px var(--font-num);
-    padding: 7px 0;
+    font: 800 10.5px var(--font-num);
+    padding: 9px 0;
     border-radius: 6px;
     border: 1px solid #3b4656;
     background: #16212c;
@@ -3210,8 +3370,8 @@
   .mp-joint-grid button.on { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
   .mp-pos-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
   .mp-pos-grid button {
-    font: 800 9.5px var(--font-num);
-    padding: 5px 0;
+    font: 800 10px var(--font-num);
+    padding: 8px 0;
     border-radius: 5px;
     border: 1px solid #33414f;
     background: #131c26;
@@ -3220,13 +3380,320 @@
   }
   .mp-pos-grid button.on { background: #b45309; border-color: #f59e0b; color: #fff; }
   .lcdmm-btn.on { background: #1d4ed8 !important; border-color: #60a5fa !important; color: #fff !important; }
+  /* 필렛 용접 면 선택: L(좌측) / L+R(양쪽) / R(우측) — 필렛일 때만 보인다 */
+  .mp-side-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .mp-side-grid.hidden { display: none; }
+  .mp-side-grid button {
+    display: inline-flex; align-items: baseline; justify-content: center; gap: 5px;
+    font: 800 12px var(--font-num);
+    padding: 6px 0;
+    border-radius: 6px;
+    border: 1px solid #33414f;
+    background: #131c26;
+    color: #9fb6c9;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mp-side-grid button b { font-size: 13.5px; letter-spacing: .3px; }
+  .mp-side-grid button small { font-size: 9px; font-weight: 700; color: #7f96ab; }
+  .mp-side-grid button.on { background: #b45309; border-color: #f59e0b; color: #fff; }
+  .mp-side-grid button.on small { color: #ffe7c2; }
+  /* 계산 입력: 각도(센터기준)·루트 갭·루트 페이스 / 필렛 다리 + 전류·전압·속도
+     75번: 글씨를 키우면서 라벨·단위는 윗줄, 숫자 입력칸은 아랫줄 전체 폭 2줄 배치로 */
+  .mp-calc-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .mp-calc-row.hidden { display: none; }
+  .mp-calc-cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "lbl unit" "inp inp";
+    align-items: center; column-gap: 4px; row-gap: 1px;
+    border: 1px solid #33414f; border-radius: 6px; background: #131c26;
+    padding: 2px 4px 2px; min-width: 0; cursor: text;
+  }
+  .mp-calc-cell.hidden { display: none; }
+  .mp-calc-cell span {
+    grid-area: lbl; min-width: 0;
+    font: 800 13px/1.15 var(--font-num); color: #a9c8df;
+    white-space: normal; word-break: keep-all; overflow-wrap: break-word;
+  }
+  .mp-calc-cell span .sub { font-size: .76em; font-weight: 700; color: #7fa0ba; }
+  .mp-calc-cell input {
+    grid-area: inp; min-width: 0; width: 100%;
+    font: 800 17px/1.05 var(--font-num); color: #fff;
+    background: #0b141d; border: 1px solid #2b3d4f; border-radius: 4px;
+    padding: 3px 2px; text-align: center; -moz-appearance: textfield; appearance: textfield;
+  }
+  .mp-calc-cell input::-webkit-outer-spin-button, .mp-calc-cell input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .mp-calc-cell input:focus { outline: none; border-color: #38bdf8; }
+  .mp-calc-cell input.welding-red { color: #dc2626 !important; }
+  .mp-calc-cell em {
+    grid-area: unit; font: 800 12px/1.1 var(--font-num); color: #9fc3dd; font-style: normal; white-space: nowrap;
+  }
+  .mp-calc-row.four .mp-calc-cell { padding: 2px 3px 3px; column-gap: 3px; }
+  .mp-calc-row.four .mp-calc-cell span { font-size: 12.5px; }
+  .mp-calc-row.four .mp-calc-cell input { font-size: 16px; }
+  .mp-calc-row.four .mp-calc-cell em { font-size: 10.5px; }
+  .mp-calc-out {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 1px 10px;
+    padding: 2px 8px; border-radius: 6px; border: 1px solid #22354a; background: #0b1622;
+    font: 700 13.5px/1.2 var(--font-num); color: #a9cbe3;
+  }
+  .mp-calc-out > span { white-space: nowrap; }
+  .mp-calc-out b { color: #7dd3fc; font-weight: 800; font-size: 1.12em; }
+  .mp-calc-out .co-pwr b { color: #fbbf24; }
+  .mp-calc-out .co-heat b { color: #f472b6; }
+  .mp-calc-out .co-ang b { color: #a7f3d0; }
+  .mp-calc-out.hidden { display: none; }
+  .mp-calc-out .hidden { display: none; }
+  /* 넋은 화면(5인치·태블릿)에서는 홈·자세 버튼을 한 줄로 펼쳐 도해에 높이를 내준다 */
+  /* 10인치급 태블릿: 도해를 크게, 조작부는 옆 2단 */
+  @media (min-width: 700px) {
+    .lcd-multipass.visible { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: 10px; padding: 10px; overflow: hidden; }
+    .lcdmm-head { grid-column: 1 / -1; grid-row: 1; }
+    .lcdmm-body { grid-column: 1; grid-row: 2; align-self: start; min-width: 0; min-height: 0; height: auto; }
+    .lcdmm-ctl { grid-column: 2; grid-row: 2; align-self: start; min-width: 0; min-height: 0; justify-content: flex-start; overflow-y: auto; }
+    #mpSvgBig { min-height: 0; height: auto; aspect-ratio: 132 / 82.5; flex: none; width: 100%; }
+    .mp-joint-grid { grid-template-columns: repeat(5, 1fr); }
+    .mp-pos-grid { grid-template-columns: repeat(6, 1fr); }
+    .lcdmm-poswrap { width: 96px; }
+    #mpPosSvg { height: 96px; }
+    .mp-joint-grid button { font-size: 12px; padding: 10px 0; }
+    .mp-pos-grid button { font-size: 11px; padding: 9px 0; }
+    .mp-calc-cell input { font-size: 17px; }
+    .lcdmm-row button { font-size: 12.5px; }
+  }
+  @media (min-width: 470px) {
+    .mp-joint-grid { grid-template-columns: repeat(10, 1fr); }
+    .mp-pos-grid { grid-template-columns: repeat(11, 1fr); }
+    .lcdmm-body { min-height: 200px; }
+  }
+  /* 470~699px(폭넓은 폰·폴드 펼침): 모드 세그먼트와 버튼 한 줄에 넉넉히 — 5인치 조작부 폭과 다르다 */
+  @media (min-width: 470px) and (max-width: 699px) {
+    .lcdmm-row .lcdmm-mode { flex: 3.8 1 0; }
+    .lcdmm-row .lcdmm-mode button { font-size: 12.5px; padding: 7px 0; }
+    .lcdmm-row button { font-size: 13px; }
+    .lcdmm-row > button[data-proxy="mpTotalUp"], .lcdmm-row > button[data-proxy="mpTotalDn"] { font-size: 12.5px; }
+  }
+  /* 폰 폭 등 좁은 조작부: 도해가 넘쳐 조작부를 가리지 않도록 도해 최소높이를 풀고 body 최소높이에 맡긴다 */
+  @media (max-width: 699px) {
+    #mpSvgBig { min-height: 0; }
+  }
+  body.lcd-43 .mp-joint-grid { grid-template-columns: repeat(5, 1fr); }
+  body.lcd-43 .mp-pos-grid { grid-template-columns: repeat(6, 1fr); }
+  body.lcd-43 .lcdmm-body { min-height: 168px; }
+  body.lcd-43 .lcdmm-poswrap { width: 78px; }
+  body.lcd-43 #mpPosSvg { height: 78px; }
+  body.lcd-43 .mp-joint-grid button { font-size: 10px; padding: 8px 0; }
+  body.lcd-43 .mp-pos-grid button { font-size: 9.5px; padding: 7px 0; }
+  body.lcd-43 .mp-side-grid button { font-size: 10.5px; padding: 6px 0; }
+  body.lcd-43 .mp-calc-cell input { font-size: 14px; padding: 3px 1px; }
+  body.lcd-43 .mp-calc-out { font-size: 11.5px; padding: 2px 6px; }
+  body.lcd-43 .mp-calc-cell span { font-size: 11.5px; }
+  body.lcd-43 .mp-calc-cell em { font-size: 10.5px; }
+  /* 세로가 짧은 폰(높이 760px 이하)에서는 줄 간격·여백을 줄여 멀티패스 조작부가 화면 안에 들어오게 한다 */
+  @media (max-height: 760px) {
+    .lcd-multipass { gap: 4px; padding: 6px; }
+    .lcdmm-body { min-height: 150px !important; }
+    .lcdmm-ctl { gap: 4px; }
+    .mp-joint-grid button { padding: 6px 0; }
+    .mp-pos-grid button { padding: 5px 0; }
+    .mp-side-grid button { padding: 4px 0; }
+    .mp-calc-cell { padding: 1px 4px 2px; }
+    .mp-calc-cell input { padding: 2px 1px; }
+    .mp-calc-out { padding: 2px 6px; }
+    .lcdmm-row button { padding: 6px 1px; }
+  }
+
+  /* 10인치급 태블릿: 앱 프레임을 넓혀 멀티패스를 도해 | 조작부 2단으로 */
+  @media (min-width: 700px) {
+    body.lcd-50 .app-shell, body.lcd-70 .app-shell, body.lcd-100 .app-shell { max-width: 980px !important; }
+  }
+
+  /* === 76: MAIN 전류·전압 조절부(왼쪽 위·값 옆 가로 화살표) + 글씨·화살표 확대 (4.3인치 모드는 기존 유지) === */
+  /* MAIN 다른 조절 버튼(위빙폭·위빙속도·주행속도·멈춤·중심 등)도 같은 규칙으로 키운다 */
+  body:not(.lcd-43) .lcd-main .tri-btn {
+    width: 25px;
+    height: 23px;
+    font-size: 11px;
+    border-radius: 5px;
+  }
+  body:not(.lcd-43) .lcd-main .tri-btn.xs {
+    width: 22px;
+    height: 20px;
+    font-size: 10px;
+  }
+  body:not(.lcd-43) .lcd-main .tri-btn.wide {
+    width: auto;
+    flex: 1;
+    height: 22px;
+    font-size: 10px;
+  }
+  /* 전류·전압 블록: MAIN 전체 폭 맨 위, 좌측 정렬. 넓은 화면(>=700px)에서는 전류(왼) · 전압(오른) 2단 */
+  .cv-block {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    min-width: 0;
+  }
+  /* 76: cvBlock 행은 내용 높이(auto), 아래 두 열만 남는 높이를 채워(1fr) action-trio가 바닥에 붙게 */
+  body:not(.lcd-43) .lcd-main {
+    grid-template-rows: auto 1fr;
+  }
+  body:not(.lcd-43) .lcd-main.layout-edit {
+    grid-template-rows: auto auto 1fr;
+  }
+  @media (min-width: 700px) {
+    .cv-block {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 7px;
+    }
+  }
+  body:not(.lcd-43) #box-current,
+  body:not(.lcd-43) #box-voltage {
+    padding: 4px 6px !important;
+  }
+  body:not(.lcd-43) #box-current .box-head,
+  body:not(.lcd-43) #box-voltage .box-head {
+    flex-wrap: wrap;
+    row-gap: 1px;
+    column-gap: 4px;
+    margin-bottom: 1px;
+  }
+  body:not(.lcd-43) #box-current .box-head .lbl,
+  body:not(.lcd-43) #box-voltage .box-head .lbl {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+    font-size: clamp(14px, 3.6vw, 17px) !important;
+    line-height: 1.15;
+  }
+  body:not(.lcd-43) #box-current .box-head .set-pill,
+  body:not(.lcd-43) #box-voltage .box-head .set-pill {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  /* 값 한 줄: ▼  값+단위  ▲ (화살표는 좌우 끝, 값은 왼쪽에 붙임) */
+  body:not(.lcd-43) #box-current .big-row,
+  body:not(.lcd-43) #box-voltage .big-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 49px;
+  }
+  body:not(.lcd-43) #box-current .val-wrap,
+  body:not(.lcd-43) #box-voltage .val-wrap {
+    flex: 0 1 auto;
+    min-width: 0;
+    align-items: baseline;
+    gap: 4px;
+  }
+  body:not(.lcd-43) #box-current .cv-step,
+  body:not(.lcd-43) #box-voltage .cv-step {
+    width: 48px;
+    height: 44px;
+    min-width: 48px;
+    font-size: 19px;
+    line-height: 1;
+    border-radius: 8px;
+    flex: 0 0 auto;
+  }
+  body:not(.lcd-43) .cv-block .cv-up {
+    margin-left: auto;
+  }
+  body:not(.lcd-43) #box-current .big-num,
+  body:not(.lcd-43) #box-voltage .big-num {
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+  body:not(.lcd-43) #box-current .unit,
+  body:not(.lcd-43) #box-voltage .unit {
+    font-size: clamp(17px, 4.4vw, 22px) !important;
+    font-weight: 700;
+  }
+  /* 좁은 폭(<=380px): 소형 폰에서도 한 화면에 들어가게 — 다른 카드 버튼은 75판 크기로, 여백을 줄임 */
+  @media (max-width: 380px) {
+    body:not(.lcd-43) .lcd-main .tri-btn {
+      width: 20px;
+      height: 16px;
+      font-size: 8px;
+      border-radius: 4px;
+    }
+    body:not(.lcd-43) .lcd-main .tri-btn.xs {
+      width: 17px;
+      height: 14px;
+      font-size: 7.5px;
+    }
+    body:not(.lcd-43) .lcd-main .tri-btn.wide {
+      height: 15px;
+      font-size: 8px;
+    }
+    body:not(.lcd-43) #box-current .cv-step,
+    body:not(.lcd-43) #box-voltage .cv-step {
+      width: 44px;
+      height: 42px;
+      min-width: 44px;
+      font-size: 18px;
+    }
+    body:not(.lcd-43) .lcd-main .hmi-box {
+      padding-top: 3px !important;
+      padding-bottom: 3px !important;
+    }
+    body:not(.lcd-43) .lcd-main .col-left,
+    body:not(.lcd-43) .lcd-main .col-right {
+      gap: 4px !important;
+    }
+    body:not(.lcd-43) #box-current .big-row,
+    body:not(.lcd-43) #box-voltage .big-row {
+      min-height: 46px;
+    }
+  }
+  /* 좁은 폭에서 JS가 action-trio를 왼쪽 열로 옮겼을 때 */
+  #colLeft > .action-trio { flex: none !important; }
+  /* 76: 주행 카드 통계 줄이 카드 밖으로 넘지 않게 줄어들게 */
+  body:not(.lcd-43) #box-travel .travel-stats {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  /* 76: 머리글 보조표시(계산값·IDLE 배지·긴 라벨)가 칸에 안 들어가면 다음 줄로 내려 넘침 방지 */
+  body:not(.lcd-43) #box-weaveSpeed .box-head,
+  body:not(.lcd-43) #box-mode .box-head,
+  body:not(.lcd-43) #box-weaveWidth .box-head {
+    flex-wrap: wrap;
+    row-gap: 1px;
+  }
+  body:not(.lcd-43) #box-weaveSpeed .weave-calc,
+  body:not(.lcd-43) #box-mode .weave-pill {
+    margin-left: auto;
+  }
+  body:not(.lcd-43) #box-weaveWidth .box-head .lbl,
+  body:not(.lcd-43) #box-mode .box-head .lbl {
+    white-space: normal;
+    line-height: 1.1;
+  }
+  /* 76: 좁은 폰(<=440px)에서 카드 위아래 여백을 살짝 줄여 한 화면에 맞춤(JP/EN 긴 라벨 줄바꿈 대비) */
+  @media (max-width: 440px) {
+    body:not(.lcd-43) .lcd-main .hmi-box {
+      padding-top: 3px !important;
+      padding-bottom: 3px !important;
+    }
+  }
 </style>
 </head>
 <body>
 <div class="app-shell">
   <div class="brand-bar">
-    <div class="brand-left">
-      <div class="brand-badge">CHUNG SONG · KOWELD</div>
+    <div class="brand-left" id="brandLeft">
+      <!-- 회사 마크: 실제 로고 파일이 오면 #brandMark 안만 교체 -->
+      <span class="brand-mark" id="brandMark" aria-label="청송산업기계">
+        <svg viewBox="0 0 32 32" width="24" height="24" role="img" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.2" fill="none" stroke="#e2b04a" stroke-width="2"/>
+          <path d="M7.5 20.5c4-1.5 6.2-9 8.5-9s4.5 7.5 8.5 9" fill="none" stroke="#e2b04a" stroke-width="2.3" stroke-linecap="round"/>
+          <circle cx="16" cy="24.3" r="1.7" fill="#e2b04a"/>
+        </svg>
+      </span>
+      <span class="brand-name">청송<small>KOWELD</small></span>
       <div class="brand-stripes">
         <span style="background:#d97706"></span>
         <span style="background:#e67e22"></span>
@@ -3235,7 +3702,7 @@
     </div>
     <div class="brand-actions">
       <button class="pill-btn active" id="tabMainBtn">MAIN</button>
-      <button class="pill-btn" id="tabSettingBtn">SETTING (20)</button>
+      <button class="pill-btn" id="tabSettingBtn">SETTING (25)</button>
       <button class="pill-btn" id="tabRs232Btn">232 모니터</button>
       <button class="pill-btn" id="tabGraphBtn">그래프</button>
       <button class="pill-btn" id="tabMultiBtn">멀티패스</button>
@@ -3281,41 +3748,40 @@
           <button type="button" id="layoutReset">초기화</button>
           <button type="button" id="layoutDone">완료</button>
         </div>
-        <div class="col-left" id="colLeft">
-          <div class="hmi-box" id="box-current">
+        <!-- 76: 전류·전압 조절 블록 (MAIN 왼쪽 위 · 화살표는 값 옆 가로 배치) -->
+        <div class="cv-block" id="cvBlock">
+          <div class="hmi-box cv-card" id="box-current">
             <div class="box-head">
               <span class="lbl" id="lbl-current">Current</span>
               <span class="set-pill"><span>SET</span><b id="val-setCurrent">350</b> A</span>
             </div>
-            <div class="big-row">
+            <div class="big-row cv-row">
+              <button type="button" class="tri-btn cv-step cv-down" data-step-key="setCurrent" data-dir="-1" aria-label="전류 내리기">▼</button>
               <div class="val-wrap">
                 <span class="big-num" id="val-liveCurrent">348</span>
                 <span class="unit">A</span>
               </div>
-              <div class="step-col">
-                <button type="button" class="tri-btn" data-step-key="setCurrent" data-dir="1" aria-label="전류 올리기">▲</button>
-                <button type="button" class="tri-btn" data-step-key="setCurrent" data-dir="-1" aria-label="전류 내리기">▼</button>
-              </div>
+              <button type="button" class="tri-btn cv-step cv-up" data-step-key="setCurrent" data-dir="1" aria-label="전류 올리기">▲</button>
             </div>
           </div>
 
-          <div class="hmi-box" id="box-voltage">
+          <div class="hmi-box cv-card" id="box-voltage">
             <div class="box-head">
               <span class="lbl" id="lbl-voltage">Voltage</span>
               <span class="set-pill"><span>SET</span><b id="val-setVoltage">35.1</b> V</span>
             </div>
-            <div class="big-row">
+            <div class="big-row cv-row">
+              <button type="button" class="tri-btn cv-step cv-down" data-step-key="setVoltage" data-dir="-1" aria-label="전압 내리기">▼</button>
               <div class="val-wrap">
                 <span class="big-num" id="val-liveVoltage">35.0</span>
                 <span class="unit">V</span>
               </div>
-              <div class="step-col">
-                <button type="button" class="tri-btn" data-step-key="setVoltage" data-dir="1" aria-label="전압 올리기">▲</button>
-                <button type="button" class="tri-btn" data-step-key="setVoltage" data-dir="-1" aria-label="전압 내리기">▼</button>
-              </div>
+              <button type="button" class="tri-btn cv-step cv-up" data-step-key="setVoltage" data-dir="1" aria-label="전압 올리기">▲</button>
             </div>
           </div>
+        </div>
 
+        <div class="col-left" id="colLeft">
           <div class="hmi-box" id="box-travel">
             <div class="box-head">
               <span class="lbl lbl-green" id="lbl-travel">Travel</span>
@@ -3401,7 +3867,9 @@
               </div>
             </div>
             <div class="hmi-box" id="box-weaveWidth">
-              <div class="lbl lbl-green" id="lbl-weaveWidth">Weave Width</div>
+              <div class="box-head">
+                <span class="lbl lbl-green" id="lbl-weaveWidth">Weave Width</span>
+              </div>
               <div class="val-step-row">
                 <div>
                   <span class="mid-num" id="val-weaveWidth">30</span>
@@ -3418,6 +3886,7 @@
           <div class="hmi-box" id="box-weaveSpeed">
             <div class="box-head">
               <span class="lbl lbl-green" id="lbl-weaveSpeed">Weave Speed</span>
+              <span class="weave-calc" id="val-weaveCalc">—</span>
             </div>
             <div class="val-step-row" style="margin-top:0">
               <div>
@@ -3523,7 +3992,7 @@
         </div>
       </div>
 
-      <!-- SETTING PARAMETER SCREEN (20 ITEMS) -->
+      <!-- SETTING PARAMETER SCREEN (25 ITEMS) -->
       <div class="lcd-setting" id="lcdSetting"></div>
       <!-- 메인 화면에서 뺀 멀티패스 상태 보관용(비표시): MULTI 탭이 이 값을 그대로 씀 -->
       <div id="mpHiddenHolder" style="display:none" aria-hidden="true">
@@ -3532,7 +4001,7 @@
               <span class="lbl" id="lbl-multipass">Multi-Pass</span>
               <span class="mp-step">
                 <button type="button" class="mp-view-btn" id="mpExpandBtn" title="멀티패스 화면 크게 보기">확대</button>
-                <button type="button" class="mp-view-btn on" id="mpAutoBtn" title="패스 끝나면 자동으로 다음 패스로 넘김">자동</button>
+                <span class="mp-mode" id="mpModeSeg" role="group" aria-label="패스 진행 모드"><button type="button" data-mode="manual" title="한 패스씩만 용접 — 자동 넘김 없음">수동</button><button type="button" data-mode="semi" title="패스가 끝나면 다음 패스 위치로 복귀해 대기 — START를 누르면 시작">세미오토</button><button type="button" data-mode="auto" title="패스가 끝나면 대기 없이 이어서 용접">자동</button></span>
                 <button type="button" class="mp-view-btn" id="mpViewBtn" title="층별 보기 ↔ 용접 완료 표면 보기">층</button>
                 <button type="button" class="mp-view-btn" id="mpContourBtn" title="완료 표면 형상: Convex(볼록) ↔ Flush(평면) ↔ Concave(오목)">볼록</button>
                 <span class="mp-pill" id="val-mpTotal">3 / 8</span>
@@ -3560,16 +4029,38 @@
             <div class="lcdmm-poslbl" id="mpPosLbl">1G · 아래보기</div>
           </div>
         </div>
+        <div class="lcdmm-ctl" id="lcdmmCtl">
         <div class="mp-joint-grid" id="mpJointGrid" role="group" aria-label="홈(그루브) 종류"></div>
         <div class="mp-pos-grid" id="mpPosGrid" role="group" aria-label="용접 자세"></div>
+        <div class="mp-side-grid hidden" id="mpSideGrid" role="group" aria-label="필렛 용접 면 (L 좌측 / L+R 양쪽 / R 우측)"></div>
+        <div class="mp-calc-row" id="mpCalcRow" role="group" aria-label="단면 계산 입력">
+          <label class="mp-calc-cell" id="cellAngle"><span>각도<small class="sub">(센터)</small></span><input type="text" id="mpAngleIn" inputmode="decimal" autocomplete="off" aria-label="각도(센터기준 °)"><em>°</em></label>
+          <label class="mp-calc-cell" id="cellGap"><span>루트갭</span><input type="text" id="mpGapIn" inputmode="decimal" autocomplete="off" aria-label="루트 갭(mm)"><em>mm</em></label>
+          <label class="mp-calc-cell" id="cellFace"><span>루트페이스</span><input type="text" id="mpFaceIn" inputmode="decimal" autocomplete="off" aria-label="루트 페이스(mm)"><em>mm</em></label>
+          <label class="mp-calc-cell hidden" id="cellLeg"><span>다리</span><input type="text" id="mpLegIn" inputmode="decimal" autocomplete="off" aria-label="필렛 다리 길이(mm)"><em>mm</em></label>
+          <label class="mp-calc-cell" id="cellAmp"><span>전류</span><input type="text" id="mpAmpIn" inputmode="decimal" autocomplete="off" aria-label="전류(A)"><em>A</em></label>
+          <label class="mp-calc-cell" id="cellVolt"><span>전압</span><input type="text" id="mpVoltIn" inputmode="decimal" autocomplete="off" aria-label="전압(V)"><em>V</em></label>
+          <label class="mp-calc-cell" id="cellSpeed"><span>속도</span><input type="text" id="mpSpeedIn" inputmode="decimal" autocomplete="off" aria-label="용접 속도(mm/min)"><em>mm/min</em></label>
+        </div>
+        <div class="mp-calc-out" id="mpCalcOut" aria-live="polite">
+          <span class="co-ang" id="coAng">개방각 <b>60°</b></span>
+          <span class="co-pwr" id="coPwr">전력 <b>-- kW</b></span>
+          <span class="co-heat" id="coHeat">입열 <b>-- kJ/mm</b></span>
+        </div>
         <div class="lcdmm-row">
-          <button type="button" class="lcdmm-btn" data-proxy="mpAutoBtn">자동 ON</button>
+          <div class="mp-mode lcdmm-mode" id="mpModeSeg2" role="group" aria-label="패스 진행 모드"><button type="button" data-mode="manual">수동</button><button type="button" data-mode="semi">세미오토</button><button type="button" data-mode="auto">자동</button></div>
           <button type="button" class="lcdmm-btn" data-proxy="mpViewBtn">층</button>
           <button type="button" class="lcdmm-btn" data-proxy="mpContourBtn">볼록</button>
           <button type="button" class="lcdmm-btn" data-proxy="mpTotalUp">패스 ▲</button>
           <button type="button" class="lcdmm-btn" data-proxy="mpTotalDn">패스 ▼</button>
         </div>
-        <div class="lcdmm-legend">홈 종류와 용접 자세를 고르면 왼쪽에 다층 적층 단면, 오른쪽에 그 자세의 도식이 나옵니다. 비드를 누르면 그 패스로 이동합니다.</div>
+        <div class="lcdmm-legend">
+          <span class="lg"><i style="background:#8b9fb2;border-color:#cfdde9"></i>용접 완료</span>
+          <span class="lg"><i style="background:#f3b52b;border-color:#ffe4a6"></i>현재 패스</span>
+          <span class="lg"><i style="background:#101922;border-color:#3a5064"></i>남은 패스</span>
+          <span class="lgt">비드를 누르면 그 패스로 이동합니다</span>
+        </div>
+        </div>
       </div>
 
       <!-- RS-232 MONITOR SCREEN -->
@@ -3785,6 +4276,18 @@
 </div>
 
 <!-- Numeric Keypad Modal -->
+<div class="sec-backdrop" id="secBackdrop">
+  <div class="sec-sheet" role="dialog" aria-modal="true" aria-label="C03 구간별 조절">
+    <div class="sec-head"><b>C03 구간별 조절</b><span id="secCount">4 / 100 레벨</span></div>
+    <div class="sec-cols"><span>레벨</span><span>전류 %</span><span>전압 %</span><span>속도 %</span></div>
+    <div class="sec-body" id="secBody"></div>
+    <div class="sec-foot">
+      <button type="button" id="secAdd">＋ 레벨</button>
+      <button type="button" id="secDel">− 레벨</button>
+      <button type="button" id="secClose" class="on">닫기</button>
+    </div>
+  </div>
+</div>
 <div class="keypad-backdrop" id="keypadBackdrop">
   <div class="keypad-sheet" role="dialog" aria-modal="true">
     <div class="kp-header">
@@ -3900,8 +4403,10 @@
     inchDir: "IDLE",
     P01: 500, P02: 40.0, P03: 115, P04: 100, P05: "OFF",
     T01: 10, T02: "1:800", T03: 75.0, T04: 1.0, T05: "LEFT",
-    W01: "1:100", W02: 40.0, W03: 0.5, W04: 1.0, W05: "R",
-    C01: "CAN", C02: 0.5, C03: 100, C04: 100, C05: 0,
+    E01: 0.5, E02: 0.5, sectionLevels: null,
+    W01: "10:1", W02: 4.0, W03: 1, W04: 1.0, W05: "S6",
+    C01: "CAN", C02: 0.5, C03: 100, C04: "AAC", C05: "OFF",
+    Z01: 20, Z02: 0, Z03: 100, Z04: 100, Z05: 0,
     selectedParam: "P01",
     mem: 15, comm: "CAN", dirH: "RIGHT", dirV: "UP", dirOff: false
   };
@@ -3957,38 +4462,122 @@
   loadPassData(state.passNo);
 
   const PARAM_META = [
-    { cat: "WELD/\nOFFSET/\nOUTPUT", cls: "cat-p", items: [
+    { cat: "WELD/\nOFFSET/\nOUTPUT", catJp: "溶接/\nオフセット/\n出力", cls: "cat-p", items: [
       { id: "P01", name: "Max Current", unit: "A", type: "num", min: 50, max: 600, dec: 0, step: 10 },
       { id: "P02", name: "Max Voltage", unit: "V", type: "num", min: 10, max: 60, dec: 1, step: 0.5 },
       { id: "P03", name: "Current Offset", unit: "%", type: "num", min: 50, max: 150, dec: 0, step: 1 },
       { id: "P04", name: "Voltage Offset", unit: "%", type: "num", min: 50, max: 150, dec: 0, step: 1 },
       { id: "P05", name: "A·V Output", unit: "", type: "toggle", opts: ["OFF", "ON"] }
     ]},
-    { cat: "TRAVEL", cls: "cat-t", items: [
+    { cat: "TRAVEL", catJp: "走行", cls: "cat-t", items: [
       { id: "T01", name: "Speed Control Unit", unit: "mm", type: "num", min: 5, max: 50, dec: 0, step: 1 },
       { id: "T02", name: "Reduction Ratio", unit: "", type: "toggle", opts: ["1:600", "1:800", "1:1000"] },
       { id: "T03", name: "Wheel Size", unit: "mm", type: "num", min: 40, max: 150, dec: 1, step: 0.5 },
-      { id: "T04", name: "Delay Time (Start/End)", unit: "sec", type: "num", min: 0, max: 5, dec: 1, step: 0.1 },
-      { id: "T05", name: "Direction", unit: "", type: "toggle", opts: ["LEFT", "RIGHT"] }
+      { id: "T05", name: "Direction", unit: "", type: "toggle", opts: ["LEFT", "RIGHT"] },
+      { id: "E01", name: "시작 딜레이", unit: "sec", type: "num", min: 0, max: 5, dec: 1, step: 0.1 }
     ]},
-    { cat: "WEAVING", cls: "cat-w", items: [
-      { id: "W01", name: "Reduction Ratio", unit: "", type: "toggle", opts: ["1:50", "1:100", "1:200"] },
-      { id: "W02", name: "Pitch", unit: "mm", type: "num", min: 10, max: 100, dec: 1, step: 1 },
-      { id: "W03", name: "Step", unit: "", type: "num", min: 0.1, max: 5, dec: 1, step: 0.1 },
-      { id: "W04", name: "Width Unit", unit: "mm", type: "num", min: 0.5, max: 5, dec: 1, step: 0.5 },
-      { id: "W05", name: "Display", unit: "", type: "toggle", opts: ["R", "S"] }
+    { cat: "DELAY /\nBURN-BACK", catJp: "遅延/\nバーンバック", cls: "cat-t", items: [
+      { id: "E02", name: "엔드 딜레이", unit: "sec", type: "num", min: 0, max: 5, dec: 1, step: 0.1 },
+      { id: "C02", name: "범백 거리", unit: "mm", type: "num", min: 0, max: 50, dec: 1, step: 0.5 }
     ]},
-    { cat: "CONTROL\n/ETC.", cls: "cat-c", items: [
-      { id: "C01", name: "Control", unit: "", type: "toggle", opts: ["CAN", "ANALOG", "232", "WI-FI"] },
-      { id: "C02", name: "Burn Back Time", unit: "sec", type: "num", min: 0, max: 3, dec: 1, step: 0.1 },
-      { id: "C03", name: "Angle Cond.", unit: "%", type: "num", min: 50, max: 150, dec: 0, step: 1 },
-      { id: "C04", name: "Z Slide (AAC)", unit: "A", type: "num", min: 20, max: 300, dec: 0, step: 5 },
-      { id: "C05", name: "Z Setting", unit: "A", type: "num", min: -50, max: 50, dec: 0, step: 1 }
+    { cat: "WEAVING", catJp: "ウィーブ", cls: "cat-w", items: [
+      { id: "W01", name: "위빙 감속기", unit: "", type: "calc" },
+      { id: "W02", name: "피치", unit: "mm", type: "num", min: 0.1, max: 20, dec: 1, step: 0.1 },
+      { id: "W03", name: "중심이동 스텝", unit: "", type: "num", min: 1, max: 100, dec: 0, step: 1 },
+      { id: "W04", name: "위빙 값", unit: "mm", type: "num", min: 0, max: 10, dec: 1, step: 0.1 },
+      { id: "W05", name: "디스플레이", unit: "", type: "toggle", opts: ["S6", "R6"] }
+    ]},
+    { cat: "CONTROL\n/ETC.", catJp: "制御\n/その他", cls: "cat-c", items: [
+      { id: "C01", name: "Control Line", unit: "", type: "toggle", opts: ["CAN", "ANALOG", "232", "WI-FI"] },
+      { id: "C03", name: "구간별 조절", unit: "", type: "sections" },
+      { id: "C04", name: "Z Slide (AAC/AVC)", unit: "", type: "toggle", opts: ["AAC", "AVC"] },
+      { id: "C05", name: "Stick-Out 동작", unit: "", type: "toggle", opts: ["OFF", "ON"] }
+    ]},
+    { cat: "Z SLIDE\n(상하)", catJp: "Zスライド\n(上下)", cls: "cat-c", items: [
+      { id: "Z01", name: "출발 전류 오프셋", unit: "A", type: "num", min: 0, max: 100, dec: 0, step: 1 },
+      { id: "Z02", name: "출발 전류", unit: "A", type: "calc" },
+      { id: "Z03", name: "AAC 값", unit: "A", type: "num", min: 20, max: 300, dec: 0, step: 5 },
+      { id: "Z04", name: "AVC 값", unit: "A", type: "num", min: 20, max: 300, dec: 0, step: 5 },
+      { id: "Z05", name: "Z Setting", unit: "A", type: "num", min: -50, max: 50, dec: 0, step: 1 }
     ]}
   ];
 
+  /* 파라미터 이름 4개 언어 */
+  const PARAM_NAMES = {
+    P01: { ko: "최대 전류", en: "Max Current", jp: "最大電流", cn: "最大电流" },
+    P02: { ko: "최대 전압", en: "Max Voltage", jp: "最大電圧", cn: "最大电压" },
+    P03: { ko: "전류 오프셋", en: "Current Offset", jp: "電流オフセット", cn: "电流偏移" },
+    P04: { ko: "전압 오프셋", en: "Voltage Offset", jp: "電圧オフセット", cn: "电压偏移" },
+    P05: { ko: "A·V 출력", en: "A·V Output", jp: "A·V出力", cn: "A·V输出" },
+    T01: { ko: "속도 제어 단위", en: "Speed Unit", jp: "速度制御単位", cn: "速度单位" },
+    T02: { ko: "감속비", en: "Reduction Ratio", jp: "減速比", cn: "减速比" },
+    T03: { ko: "바퀴 지름", en: "Wheel Size", jp: "ホイール径", cn: "轮径" },
+    T05: { ko: "진행 방향", en: "Direction", jp: "進行方向", cn: "行走方向" },
+    E01: { ko: "시작 딜레이", en: "Start Delay", jp: "開始ディレイ", cn: "开始延时" },
+    E02: { ko: "엔드 딜레이", en: "End Delay", jp: "終了ディレイ", cn: "结束延时" },
+    C02: { ko: "범백 거리", en: "Burn-back Dist", jp: "バーンバック距離", cn: "回烧距离" },
+    W01: { ko: "위빙 감속기", en: "Weave Reducer", jp: "ウィーブ減速機", cn: "摆动减速机" },
+    W02: { ko: "피치", en: "Pitch", jp: "ピッチ", cn: "螺距" },
+    W03: { ko: "중심이동 스텝", en: "Center Step", jp: "中心移動ステップ", cn: "中心移动步数" },
+    W04: { ko: "위빙 값", en: "Weave Value", jp: "ウィーブ値", cn: "摆动值" },
+    W05: { ko: "디스플레이", en: "Display", jp: "表示", cn: "显示" },
+    C01: { ko: "컨트롤 라인", en: "Control Line", jp: "制御ライン", cn: "控制线" },
+    C03: { ko: "구간별 조절", en: "Section Control", jp: "区間別調整", cn: "分段调节" },
+    C04: { ko: "Z 슬라이드 (AAC/AVC)", en: "Z Slide (AAC/AVC)", jp: "Zスライド (AAC/AVC)", cn: "Z滑台 (AAC/AVC)" },
+    C05: { ko: "스틱아웃 동작", en: "Stick-Out Mode", jp: "スティックアウト動作", cn: "伸出动作" },
+    Z01: { ko: "출발 전류 오프셋", en: "Start Current Offset", jp: "起動電流オフセット", cn: "启动电流偏移" },
+    Z02: { ko: "출발 전류", en: "Start Current", jp: "起動電流", cn: "启动电流" },
+    Z03: { ko: "AAC 값", en: "AAC Value", jp: "AAC値", cn: "AAC值" },
+    Z04: { ko: "AVC 값", en: "AVC Value", jp: "AVC値", cn: "AVC值" },
+    Z05: { ko: "Z 설정", en: "Z Setting", jp: "Z設定", cn: "Z设定" }
+  };
+  function paramName(it) {
+    const m = PARAM_NAMES[it.id];
+    return (m && (m[curLang] || m.jp)) || it.name;
+  }
   const PARAM_MAP = {};
   PARAM_META.forEach(r => r.items.forEach(it => { PARAM_MAP[it.id] = it; }));
+  /* 예전 판에서 저장된 값이 새 항목 형식과 다르면 기본값으로 되돌린다 */
+  PARAM_META.forEach(r => r.items.forEach(it => {
+    if (it.type === "toggle" && it.opts.indexOf(state[it.id]) < 0) state[it.id] = it.opts[0];
+    if (it.type === "num") {
+      let v = Number(state[it.id]);
+      if (!isFinite(v)) v = it.min;
+      state[it.id] = Math.min(it.max, Math.max(it.min, v));
+    }
+  }));
+  /* 출발 전류 = 설정 전류 + 출발 전류 오프셋 (예: 300 + 20 = 320A 이상에서 주행) */
+  function stickOutStartA() {
+    return Math.round((Number(state.setCurrent) || 0) + (Number(state.Z01) || 0));
+  }
+  /* 스틱아웃 시뮬레이션용 아크 전류(실장비 연결 전 시연값) */
+  function simArcCurrent() {
+    const t = performance.now() / 1000;
+    const off = Math.max(1, Number(state.Z01) || 0);
+    const base = Number(state.setCurrent) || 0;
+    return base + off * (0.55 + 0.75 * Math.sin(t / 2.3)) + (Math.random() * 3 - 1.5);
+  }
+  /* C03 구간별 조절: 레벨마다 전류·전압·속도를 퍼센트로 낮춰 쓴다(기본 4구간, 최대 100) */
+  function sectionLevels() {
+    if (!Array.isArray(state.sectionLevels) || !state.sectionLevels.length) {
+      state.sectionLevels = [{ a: 100, v: 100, s: 100 }, { a: 100, v: 100, s: 100 },
+                             { a: 100, v: 100, s: 100 }, { a: 100, v: 100, s: 100 }];
+    }
+    return state.sectionLevels;
+  }
+  function paramDisplayVal(it) {
+    if (it.type === "calc") {
+      if (it.id === "Z02") return stickOutStartA();
+      if (it.id === "W01") return "10:1";
+    }
+    return state[it.id];
+  }
+  /* 위빙 최고 이송속도: 모터 회전수 ÷ 감속비(10:1) × 볼스크류 피치 */
+  const WEAVE_MOTOR_RPM = 3000;
+  function weaveMaxSpeed() {
+    const p = Number(state.W02) || 4;
+    return Math.round((WEAVE_MOTOR_RPM / 10) * p);
+  }
 
   function getMainStepCfg(key) {
     switch (key) {
@@ -4139,9 +4728,102 @@
   /* ==== 다층 패스(Multi-Pass) 단면 도해 — 홈 종류 10종 · 용접 자세 11종 ==== */
   let mpTotal = Math.max(1, Math.min(20, Number(loadKey("mpTotal", 8)) || 8));
   let mpView = loadKey("mpView", "layer") === "done" ? "done" : "layer";
-  let mpAuto = loadKey("mpAuto", true) !== false;
+  /* ---- 패스 진행 모드: manual(수동) / semi(세미오토) / auto(자동) ----
+     semi = 한 패스가 끝나면 다음 패스 시작 위치로 복귀해 START를 기다린다(기본값) */
+  const MP_MODES = ["manual", "semi", "auto"];
+  let mpMode = loadKey("mpMode", "semi");
+  if (MP_MODES.indexOf(mpMode) < 0) mpMode = "semi";
+  let mpWaiting = false;                    /* 세미오토: 다음 패스 START 대기 */
+  let mpAuto = mpMode === "auto";           /* 예전 변수 호환 */
+  function setMpMode(m) {
+    if (MP_MODES.indexOf(m) < 0) return;
+    mpMode = m;
+    mpAuto = (m === "auto");
+    if (m !== "semi") mpWaiting = false;
+    saveKey("mpMode", m);
+    saveKey("mpAuto", mpAuto);
+    mpSyncModeUI();
+    renderMultiPass();
+    renderMain();
+  }
+  function mpSyncModeUI() {
+    ["mpModeSeg", "mpModeSeg2"].forEach(function (id) {
+      const g = document.getElementById(id);
+      if (!g) return;
+      g.querySelectorAll("button[data-mode]").forEach(function (b) {
+        const on = b.dataset.mode === mpMode;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    });
+  }
+  function mpBindModeUI() {
+    ["mpModeSeg", "mpModeSeg2"].forEach(function (id) {
+      const g = document.getElementById(id);
+      if (!g || g.dataset.built) return;
+      g.dataset.built = "1";
+      g.querySelectorAll("button[data-mode]").forEach(function (b) {
+        b.onclick = function (e) { e.stopPropagation(); setMpMode(b.dataset.mode); };
+      });
+    });
+    mpSyncModeUI();
+  }
   let mpContour = loadKey("mpContour", "convex");
   if (!["convex", "flush", "concave"].includes(mpContour)) mpContour = "convex";
+
+  /* ---- 계산 입력(단면 치수·용접 조건) ----
+     angle: 중심선 기준 한쪽 각도(°) — 개방각은 한쪽×2. gap/face/leg: mm. amp/volt: A/V. speed: mm/min */
+  const MP_CALC_DEF = { angle: 30, gap: 2.0, face: 2.0, leg: 12, amp: 300, volt: 30, speed: 300 };
+  const MP_CALC_RANGE = {
+    angle: [10, 45], gap: [0.5, 6], face: [0, 6], leg: [4, 14], amp: [30, 600], volt: [10, 60], speed: [50, 2000]
+  };
+  function mpNum(v, def, min, max) {
+    const s = String(v == null ? "" : v).trim().replace(",", ".");
+    if (s === "") return def;
+    const n = Number(s);
+    return (isFinite(n) && n >= min && n <= max) ? n : def;
+  }
+  function mpFmtNum(v) {
+    return String(Math.round(Number(v) * 100) / 100);
+  }
+  function mpLoadCalc(key, defKey) {
+    const r = MP_CALC_RANGE[defKey];
+    return mpNum(loadKey(key, MP_CALC_DEF[defKey]), MP_CALC_DEF[defKey], r[0], r[1]);
+  }
+  let mpAngle = mpLoadCalc("calcAngle", "angle");
+  let mpGap = mpLoadCalc("calcGap", "gap");
+  let mpFace = mpLoadCalc("calcFace", "face");
+  let mpLeg = mpLoadCalc("filletLeg", "leg");
+  let mpAmp = mpLoadCalc("calcAmp", "amp");
+  let mpVolt = mpLoadCalc("calcVolt", "volt");
+  let mpSpeed = mpLoadCalc("calcSpeed", "speed");
+  /* 도해 단위: 그루브 판 두께 60단위 = 12mm → 5단위/mm, 필렛 다리 4단위/mm */
+  const MP_U_MM = 5;
+  const MP_LEG_U = 3.0;
+  /* 계산 입력이 의미 있는 홈: F는 다리 길이, I는 갭, LAP·SURF는 없음 */
+  const MP_CALC_UI = {
+    V: ["angle", "gap", "face"], X: ["angle", "gap", "face"], U: ["angle", "gap", "face"],
+    J: ["angle", "gap", "face"], K: ["angle", "gap", "face"], L: ["angle", "gap", "face"],
+    I: ["gap"], F: ["leg"], LAP: [], SURF: []
+  };
+
+  /* ---- 필렛 좌측/양쪽/우측 선택: L(좌측) · L+R(양쪽) · R(우측) ----
+     1F~4F 필렛은 양면이 기본이므로 기본값은 양쪽(L+R) */
+  const MP_FILLET_SIDES = [
+    { id: "L", sym: "L", label: "좌측" },
+    { id: "B", sym: "L+R", label: "양쪽" },
+    { id: "R", sym: "R", label: "우측" }
+  ];
+  let mpFilletSide = (function () {
+    const s = loadKey("filletSide", "B");
+    return ["L", "B", "R"].includes(s) ? s : "B";
+  })();
+  function mpFilletSideSym(id) {
+    return id === "L" ? "L" : (id === "R" ? "R" : "L+R");
+  }
+  function mpFilletSideTxt(id) {
+    return id === "L" ? "좌측" : (id === "R" ? "우측" : "양쪽");
+  }
 
   const MP_JOINTS = [
     { id: "V", label: "V형" },
@@ -4168,14 +4850,19 @@
     { id: "3F", label: "필렛 수직" },
     { id: "4F", label: "필렛 위" }
   ];
-  let mpJoint = (function () {
-    const s = loadKey("jointType", null);
-    if (typeof s === "string" && MP_JOINTS.some(function (j) { return j.id === s; })) return s;
-    return loadKey("mpType", "fillet") === "vgroove" ? "V" : "F";
-  })();
+  /* 용접 자세 계열: G(1G~6GR) → 그루브 V홈, F(1F~4F) → 필렛 */
+  function mpPosFamily(id) {
+    return /^[1-4]F$/.test(String(id || "")) ? "F" : "V";
+  }
   let mpWeldPos = (function () {
     const s = loadKey("weldPos", "1G");
     return MP_POSITIONS.some(function (p) { return p.id === s; }) ? s : "1G";
+  })();
+  let mpJoint = (function () {
+    const s = loadKey("jointType", null);
+    if (typeof s === "string" && MP_JOINTS.some(function (j) { return j.id === s; })) return s;
+    /* 저장된 홈이 없으면 지금 자세에 맞는 계열(1G → V홈, 1F → 필렛)로 시작 */
+    return mpPosFamily(mpWeldPos) === "F" ? "F" : "V";
   })();
   function mpJointLabel(id) {
     const j = MP_JOINTS.find(function (x) { return x.id === id; });
@@ -4189,12 +4876,38 @@
     return mpContour === "convex" ? "Convex(볼록)" : (mpContour === "concave" ? "Concave(오목)" : "Flush(평면)");
   }
 
+  /* ==================== 멀티패스 단면 도해 (72) ====================
+     참고 도면 그대로: 특허·교재의 다층 용접 단면(KR101634167B1 · MMAW deposition of the
+     passes · 재구성 기법 다층 패스 용접)처럼 비드 하나하나를 둥글게 부푼 비늘 덩어리로
+     그리고 그 안에 패스 번호를 찍는다. 아래에서 위로, 좌에서 우로 — 층이 올라갈수록
+     비드 수가 늘어 팬 모양으로 벌어진다.
+     · 모재: 한 톤 채움 + 가는 사선 해칭 + 한 줄 윤곽
+     · 비드: 가는 윤곽 한 줄(이중 윤곽·광택·그림자 없음). 완료는 저채도 은색, 지금 패스만 주황
+     · 루트 아래 세라믹 백킹, 루트 갭은 치수선으로 */
   const MPH = {
-    metal: "#2f3d4e", metalSt: "#5d7288", cav: "#070c13",
-    done: "#bf8733", doneSt: "#f0bf75", cur: "#f7c948", curSt: "#fff6cf",
-    wait: "#2b3c4d", waitSt: "#6f8fae",
-    weld: "#b07c38", weldSt: "#f2cd90", cap: "#d09755"
+    metal: "#1e2a37", hatch: "#4a637a", metalSt: "#7d99b2",
+    cav: "#0e1721",
+    bead: "#8b9fb2", beadEdge: "#16212c",
+    ghost: "#3d5366", ghostEdge: "#3a5064",
+    cur: "#f3b52b", curEdge: "#3d2a06", curInk: "#241802",
+    weld: "#8b9fb2", weldSt: "#cfdde9", layer: "#5a7286",
+    ink: "#101c28", inkGhost: "#93a9bf",
+    ceramic: "#283544", ceramicSt: "#6d869c",
+    fuse: "#dbe7f1", haz: "#f0a94a",
+    dim: "#5f7c95", dimTx: "#93a9bf"
   };
+  let _mpPat = "mph0";
+  function mpDefs() {
+    return `<defs>`
+      + `<linearGradient id="${_mpPat}w" x1="0" y1="0" x2="0" y2="1">`
+      + `<stop offset="0" stop-color="#c9d7e3"/><stop offset="0.42" stop-color="#a6b9ca"/><stop offset="1" stop-color="#7f95a8"/></linearGradient>`
+      + `<linearGradient id="${_mpPat}c" x1="0" y1="0" x2="0" y2="1">`
+      + `<stop offset="0" stop-color="#ffd66b"/><stop offset="0.5" stop-color="#f3b52b"/><stop offset="1" stop-color="#d3901a"/></linearGradient>`
+      + `<pattern id="${_mpPat}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">`
+      + `<rect width="5" height="5" fill="${MPH.metal}"/>`
+      + `<line x1="0" y1="0" x2="0" y2="5" stroke="${MPH.hatch}" stroke-width="0.5" opacity="0.8"/>`
+      + `</pattern></defs>`;
+  }
   function nf(v) { return Number(v).toFixed(1); }
   function mpPolyStr(pts) {
     return "M" + pts.map(function (p) { return nf(p[0]) + "," + nf(p[1]); }).join(" L") + " Z";
@@ -4204,6 +4917,15 @@
     for (let i = 0; i <= steps; i++) {
       const a = (a0 + (a1 - a0) * i / steps) * Math.PI / 180;
       out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return out;
+  }
+  /* 2차 베지어 곡선 샘플(J홈 곡면 등) */
+  function mpBezPts(p0, p1, p2, steps) {
+    const out = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, u = 1 - t;
+      out.push([u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]);
     }
     return out;
   }
@@ -4222,49 +4944,71 @@
     return { xL: xs[0], xR: xs[xs.length - 1] };
   }
   function mpPlate(pts) {
-    return `<path d="${mpPolyStr(pts)}" fill="${MPH.metal}" stroke="${MPH.metalSt}" stroke-width="0.85" stroke-linejoin="round"/>`;
+    return `<path d="${mpPolyStr(pts)}" fill="url(#${_mpPat})" stroke="${MPH.metalSt}" stroke-width="0.9" stroke-linejoin="round"/>`;
   }
   function mpCavity(pts) {
     return `<path d="${mpPolyStr(pts)}" fill="${MPH.cav}" stroke="none"/>`;
   }
-  /* 패스 수 n 을 층(행) 폭에 비례해 나눠 담는다 (좁은 밑단은 1패스, 넓은 층은 여러 패스) */
-  function mpDistribute(ws, n, cap) {
-    const R = ws.length;
-    if (R === 0) return [];
-    let counts = ws.map(function () { return 1; });
-    let left = n - R;
-    if (left <= 0) return counts;
-    const sum = ws.reduce(function (a, b) { return a + b; }, 0) || R;
-    const raw = ws.map(function (w) { return left * w / sum; });
-    counts = counts.map(function (c, i) { return Math.min(cap, c + Math.floor(raw[i])); });
-    let used = counts.reduce(function (a, b) { return a + b; }, 0);
-    const order = raw.map(function (v, i) { return { i: i, f: v - Math.floor(v), w: ws[i] }; })
-      .sort(function (a, b) { return (b.f - a.f) || (b.w - a.w); });
-    let k = 0, guard = 0;
-    while (used < n && guard++ < 600) {
-      const o = order[k % order.length];
-      if (counts[o.i] < cap) { counts[o.i]++; used++; }
-      k++;
-      if (k > order.length * 60) break;
-    }
-    return counts;
+  /* 홈 벽에 맞춰 비드를 자르는 클립 — 맨 윗층은 덮개 비드가 판 위로 조금 넘치게 */
+  function mpWeldClipPoly(poly, yTop, raise) {
+    return poly.map(function (p) {
+      if (raise > 0 && p[1] <= yTop + 0.8) return [MP_C + (p[0] - MP_C) * 1.10, p[1] - raise];
+      return p;
+    });
   }
-  function mpPlanBeam(beam, n) {
-    const cap = Math.max(1, beam.maxPerRow || 6);
-    const H = Math.max(2.5, beam.yBot - beam.yTop);
-    let wsum = 0, wcnt = 0;
-    for (let k = 1; k <= 5; k++) {
-      const y = beam.bottomUp === false ? beam.yTop + H * k / 6 : beam.yBot - H * k / 6;
-      const sp = mpSpanAt(beam.poly, y);
-      if (sp) { wsum += Math.max(1, sp.xR - sp.xL); wcnt++; }
+  /* 비드 하나: 실제 용착처럼 가운데가 두껍고 가장자리로 완만해지는 볼록 마운드 */
+  function mpBeadShape(x0, x1, yc, h) {
+    const w = Math.max(0.4, x1 - x0), cx = (x0 + x1) / 2;
+    const yb = yc + h * 0.44;          /* 비드가 앉는 바닥 */
+    const top = yc - h * 0.52;         /* 마운드 꼭대기 */
+    return "M" + nf(x0) + "," + nf(yb)
+      + " C" + nf(x0 + w * 0.02) + "," + nf(yb - h * 0.52) + " " + nf(x0 + w * 0.19) + "," + nf(top) + " " + nf(cx) + "," + nf(top)
+      + " C" + nf(x1 - w * 0.19) + "," + nf(top) + " " + nf(x1 - w * 0.02) + "," + nf(yb - h * 0.52) + " " + nf(x1) + "," + nf(yb)
+      + " C" + nf(x1 - w * 0.26) + "," + nf(yb + h * 0.13) + " " + nf(x0 + w * 0.26) + "," + nf(yb + h * 0.13) + " " + nf(x0) + "," + nf(yb) + " Z";
+  }
+  /* 비드 윗면 호 — 층 경계에 남는 선(닫힌 타원이 아니라 비늘 경계) */
+  function mpBeadTopArc(x0, x1, yc, h) {
+    const w = Math.max(0.4, x1 - x0), cx = (x0 + x1) / 2;
+    const yb = yc + h * 0.44;
+    const top = yc - h * 0.52;
+    return "M" + nf(x0) + "," + nf(yb)
+      + " C" + nf(x0 + w * 0.02) + "," + nf(yb - h * 0.52) + " " + nf(x0 + w * 0.19) + "," + nf(top) + " " + nf(cx) + "," + nf(top)
+      + " C" + nf(x1 - w * 0.19) + "," + nf(top) + " " + nf(x1 - w * 0.02) + "," + nf(yb - h * 0.52) + " " + nf(x1) + "," + nf(yb);
+  }
+  /* 층 띠: 위·아래 높이의 홈 벽 사이를 t0~t1(0~1) 만큼 자른 사각형 */
+  function mpBandPoly(spUp, spDn, yUp, yDn, t0, t1) {
+    const ax = spUp.xL + (spUp.xR - spUp.xL) * t0, bx = spUp.xL + (spUp.xR - spUp.xL) * t1;
+    const cx2 = spDn.xL + (spDn.xR - spDn.xL) * t0, dx = spDn.xL + (spDn.xR - spDn.xL) * t1;
+    return [[ax, yUp], [bx, yUp], [dx, yDn], [cx2, yDn]];
+  }
+  /* 패스 수를 층별 비드 수로 나눈다 — 참고 도면(MMAW deposition)처럼
+     아래에서 위로 2개씩 쌓고, 남는 개수는 위층으로 갈수록 늘려 팬 모양으로 벌린다.
+     13패스 → 2·2·2·3·4 / 8패스 → 2·2·2·2 / 7패스 → 2·2·2·1 */
+  function mpRowCounts(n, R, lim) {
+    const cnt = new Array(R).fill(2);
+    if (R <= 1) return [Math.max(1, n)];
+    const k = n - 2 * (R - 1);            /* 맨 윗층이 가져갈 몫 */
+    if (k <= 4) {
+      cnt[R - 1] = Math.max(1, k);
+    } else {
+      cnt[R - 1] = 4;
+      if (R >= 2) cnt[R - 2] = Math.min(4, Math.max(2, k - 2));
     }
-    const wAvg = wcnt ? wsum / wcnt : 10;
-    let R = beam.rows
-      ? beam.rows
-      : Math.round(Math.sqrt(1.5 * H * Math.max(1, n) / Math.max(2, wAvg)));
-    R = Math.max(1, Math.min(R, n, 8, Math.max(1, Math.floor(H / 2.6))));
-    if (cap === 1) R = Math.max(1, Math.min(n, Math.max(1, Math.floor(H / 2.1))));
-    R = Math.max(1, Math.min(R, n));
+    /* 좁은 층이 용량을 넘으면 위층으로 넘긴다 */
+    for (let i = 0; i < R; i++) {
+      const mx = Math.max(1, Math.min(5, lim[i] || 5));
+      let guard = 0;
+      while (cnt[i] > mx && guard++ < 20) {
+        cnt[i]--;
+        for (let kk = i + 1; kk < R; kk++) {
+          const mk = Math.max(1, Math.min(5, lim[kk] || 5));
+          if (cnt[kk] < mk) { cnt[kk]++; break; }
+        }
+      }
+    }
+    return cnt;
+  }
+  function mpAllocRows(beam, n, cap, R, H) {
     const h = H / R;
     const ws = [];
     for (let r = 0; r < R; r++) {
@@ -4272,344 +5016,1012 @@
       const sp = mpSpanAt(beam.poly, yc);
       ws.push(sp ? Math.max(0.6, sp.xR - sp.xL) : 0.6);
     }
-    return { R: R, h: h, counts: mpDistribute(ws, Math.min(n, R * cap), cap) };
+    const minBW = Number(beam.minBeadW) > 0 ? Number(beam.minBeadW) : 3.0;
+    const lim = ws.map(function (w) { return Math.max(1, Math.min(cap, Math.floor(w / minBW))); });
+    const cnt = mpRowCounts(n, R, lim);
+    const sum = cnt.reduce(function (a, b) { return a + b; }, 0);
+    return { R: R, h: h, counts: cnt, sum: sum, ws: ws };
   }
-  /* 실제 비드처럼 렌즈·아치 단면으로 층층이 겹쳐 쌓기 */
-  function mpDrawBeams(beams, cur, RUN) {
-    const prog = RUN ? Math.max(0.07, Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 1;
+  function mpPlanBeam(beam, n) {
+    const cap = Math.max(1, beam.maxPerRow || 6);
+    const H = Math.max(3, beam.yBot - beam.yTop);
+    let area = 0;
+    for (let k = 0; k < 8; k++) {
+      const y = beam.yTop + H * (k + 0.5) / 8;
+      const sp = mpSpanAt(beam.poly, y);
+      if (sp) area += (sp.xR - sp.xL) * H / 8;
+    }
+    if (!(area > 0)) area = H * 8;
+    let R = beam.rows || (n <= 9 ? Math.ceil(n / 2) : Math.round(n / 2.6));
+    R = Math.max(1, Math.min(R, n, 9, Math.max(1, Math.round(H / 3.4))));
+    let plan = mpAllocRows(beam, n, cap, R, H);
+    let guard = 0;
+    while (plan.sum < n && R < n && guard++ < 30) {
+      R = Math.min(n, R + 1);
+      plan = mpAllocRows(beam, n, cap, R, H);
+    }
+    return plan;
+  }
+  /* 비드를 층층이 쌓아 그린다 — 층 띠를 은색으로 덮고 그 위에 비드 윤곽을 한 줄씩 */
+  let _mpClipSeq = 0;
+  function mpDrawBeams(beams, cur, RUN, sfx) {
+    const prog = RUN ? Math.max(0.06, Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 1;
     let no = 1;
     let g = "";
     (beams || []).forEach(function (beam) {
+      /* altSide: 양쪽 필렛처럼 좌우를 번갈아 매길 때 — R은 홀수(1,3,5…), L은 짝수(2,4,6…) 번호 */
+      const alt = (beam.altSide === "R" || beam.altSide === "L") ? beam.altSide : null;
+      let local = 0;
+      const step = function () {
+        if (alt) { local++; return alt === "R" ? 2 * local - 1 : 2 * local; }
+        return no++;
+      };
+      const skip = function (cnt) { if (alt) local += cnt; else no += cnt; };
       const plan = mpPlanBeam(beam, beam.n);
+      const cid = "mpc" + sfx + (_mpClipSeq++);
+      const tid = "mpt" + sfx + (_mpClipSeq++);
+      g += `<clipPath id="${cid}"><path d="${mpPolyStr(beam.poly)}"/></clipPath>`;
+      g += `<clipPath id="${tid}"><path d="${mpPolyStr(mpWeldClipPoly(beam.poly, beam.yTop, 2.0))}"/></clipPath>`;
+      const rows = [];
       for (let r = 0; r < plan.R; r++) {
-        const cnt = plan.counts[r] || 1;
-        const h = plan.h;
+        const h = plan.h, cnt = plan.counts[r] || 1;
         const yc = beam.bottomUp === false ? beam.yTop + h * (r + 0.5) : beam.yBot - h * (r + 0.5);
         const sp = mpSpanAt(beam.poly, yc);
-        if (!sp) { no += cnt; continue; }
-        const W = sp.xR - sp.xL;
-        const bw = W / cnt;
-        const ov = Math.min(1.2, bw * 0.17);
+        if (!sp) { skip(cnt); continue; }
+        const bw = (sp.xR - sp.xL) / cnt;
+        const yUp = Math.max(beam.yTop, yc - h / 2), yDn = Math.min(beam.yBot, yc + h / 2);
+        const spUp = mpSpanAt(beam.poly, yUp + 0.35) || sp;
+        const spDn = mpSpanAt(beam.poly, yDn - 0.35) || sp;
+        const beads = [];
         for (let i = 0; i < cnt; i++) {
-          const x0 = sp.xL + bw * i - ov;
-          const x1 = sp.xL + bw * (i + 1) + ov;
-          const isCur = no === cur, isDone = no < cur;
-          if (!(RUN && no > cur)) {
-            const fill = isCur ? MPH.cur : (isDone ? MPH.done : MPH.wait);
-            const stroke = isCur ? MPH.curSt : (isDone ? MPH.doneSt : MPH.waitSt);
-            const txt = isCur ? "#160f00" : (isDone ? "#fff0d0" : "#7e93aa");
-            const op = (isCur && RUN) ? prog.toFixed(2) : "1";
-            const cx = (x0 + x1) / 2;
-            const bUp = Math.min(h * 0.56, bw * 0.34), bDn = Math.min(h * 0.42, bw * 0.26);
-            const d = "M" + nf(x0) + "," + nf(yc) +
-              " Q" + nf(cx) + "," + nf(yc - bUp) + " " + nf(x1) + "," + nf(yc) +
-              " Q" + nf(cx) + "," + nf(yc + bDn) + " " + nf(x0) + "," + nf(yc) + " Z";
-            g += `<g class="mp-bead" data-pass="${no}" fill-opacity="${op}">`;
-            g += `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${isCur ? 1.05 : 0.5}" stroke-linejoin="round"/>`;
-            const digits = String(no).length;
-            const fs = Math.min(6.2, Math.max(2.6, Math.min(bw * (digits > 1 ? 0.36 : 0.66), h * 0.96)));
-            if (bw >= 3.4) {
-              g += `<text x="${nf(cx)}" y="${nf(yc + fs * 0.36)}" text-anchor="middle" font-size="${nf(fs)}" fill="${txt}" style="pointer-events:none">${no}</text>`;
-            }
-            g += `</g>`;
-          }
-          no++;
+          const x0 = sp.xL + bw * i, x1 = sp.xL + bw * (i + 1);
+          beads.push({ num: step(), x0: x0, x1: x1, bw: bw,
+                       d: mpBeadShape(x0 - bw * 0.08, x1 + bw * 0.08, yc, h), d0: mpBeadShape(x0, x1, yc, h),
+                       t: mpBeadTopArc(x0 - bw * 0.08, x1 + bw * 0.08, yc, h), cp: (r === plan.R - 1) ? tid : cid });
         }
+        rows.push({ h: h, yc: yc, yUp: yUp, yDn: yDn, spUp: spUp, spDn: spDn, cnt: cnt, beads: beads });
       }
+      /* 1) 층 띠 — 용착된 만큼 은색으로 덮고, 지금 패스 칸도 은색 위에 주황 비드를 얹는다 */
+      let fills = "", edges = "", nums = "";
+      /* 완료된 층은 홈 단면을 따라 한 덩어리로 덮는다(층마다 띠를 따로 칠하지 않는다) */
+      const doneRows = rows.filter(function (r0) {
+        return r0.beads.every(function (b) { return b.num < cur; });
+      });
+      if (doneRows.length) {
+        const top = doneRows[doneRows.length - 1], bot = doneRows[0];
+        fills += `<path d="${mpPolyStr(mpBandPoly(top.spUp, bot.spDn, top.yUp, bot.yDn + 0.45, 0, 1))}" fill="url(#${_mpPat}w)" stroke="${MPH.fuse}" stroke-width="0.7"/>`;
+      }
+      rows.forEach(function (r0) {
+        let done = 0, curIdx = -1;
+        for (let i = 0; i < r0.beads.length; i++) {
+          if (r0.beads[i].num < cur) done = i + 1;
+          else if (r0.beads[i].num === cur) curIdx = i;
+        }
+        if (done > 0 && !doneRows.length) fills += `<path d="${mpPolyStr(mpBandPoly(r0.spUp, r0.spDn, r0.yUp, r0.yDn + 0.45, 0, done / r0.cnt))}" fill="url(#${_mpPat}w)"/>`;
+        if (curIdx >= 0 && done > 0) {
+          fills += `<path d="${mpPolyStr(mpBandPoly(r0.spUp, r0.spDn, r0.yUp, r0.yDn + 0.45, 0, curIdx / r0.cnt))}" fill="url(#${_mpPat}w)"/>`;
+        }
+        if (curIdx >= 0) {
+          const b = r0.beads[curIdx];
+          if (RUN && prog < 1) {
+            /* 용접이 지나간 만큼만 채운다 */
+            const cid2 = "mpp" + sfx + (_mpClipSeq++);
+            fills += `<clipPath id="${cid2}"><rect x="${nf(b.x0)}" y="${nf(r0.yUp - 2)}" width="${nf(b.bw * prog)}" height="${nf(r0.yDn - r0.yUp + 6)}"/></clipPath>`;
+            fills += `<path d="${b.d0}" fill="url(#${_mpPat}c)" fill-opacity=".3" clip-path="url(#${cid2})"/>`;
+            const cid3 = "mpr" + sfx + (_mpClipSeq++);
+            fills += `<clipPath id="${cid3}"><rect x="${nf(b.x0 + b.bw * prog)}" y="${nf(r0.yUp - 2)}" width="${nf(b.bw * 1.2)}" height="${nf(r0.yDn - r0.yUp + 6)}"/></clipPath>`;
+            fills += `<path d="${b.d0}" fill="url(#${_mpPat}c)" clip-path="url(#${cid3})"/>`;
+          } else {
+            fills += `<path d="${b.d0}" fill="url(#${_mpPat}c)"/>`;
+          }
+        }
+      });
+      /* 2) 비드 윤곽 — 완료는 가는 어두운 선, 지금 패스는 주황 테두리, 남은 패스는 흐린 선 */
+      rows.forEach(function (r0) {
+        r0.beads.forEach(function (b) {
+          const isCurB = b.num === cur;
+          if (b.num > cur) {
+            /* 아직 안 쌓은 패스: 가는 윤곽 + 흐린 번호(용접 중에는 감춘다) */
+            if (RUN) return;
+            edges += `<g clip-path="url(#${b.cp})"><path d="${b.t}" fill="none" stroke="${MPH.ghostEdge}" stroke-width="0.5" stroke-linecap="round"/></g>`;
+          } else if (isCurB) {
+            edges += `<g clip-path="url(#${b.cp})"><path d="${b.d}" fill="none" stroke="${MPH.curEdge}" stroke-width="0.7" stroke-linejoin="round"/></g>`;
+          } else {
+            edges += `<g clip-path="url(#${b.cp})"><path d="${b.t}" fill="none" stroke="${MPH.beadEdge}" stroke-width="0.5" stroke-linecap="round"/></g>`;
+          }
+          const cx = (b.x0 + b.x1) / 2;
+          const fs = Math.min(4.8, b.bw * 0.50, r0.h * 0.60);
+          const isCur = b.num === cur;
+          if (b.bw < 2.2 && !isCur) return;
+          if (fs < 1.9) return;
+          const ink = isCur ? MPH.curInk : (b.num < cur ? MPH.ink : MPH.inkGhost);
+          nums += `<g class="mp-bead" data-pass="${b.num}" clip-path="url(#${b.cp})"><path d="${b.d}" fill="transparent"/>`
+            + `<text x="${nf(cx)}" y="${nf(r0.yc + r0.h * 0.14 + fs * 0.32)}" text-anchor="middle" font-size="${nf(fs)}" fill="${ink}" style="pointer-events:none">${b.num}</text></g>`;
+        });
+      });
+      g += `<g clip-path="url(#${tid})">${fills}</g>` + edges + nums;
     });
     return g;
   }
-  /* 완성(용접 후) 단면: 홈을 메우고 표면 형상(볼록/평면/오목)만 남긴다 */
-  function mpGrooveDone(geo, n) {
+  /* 완성(용접 후) 단면: 홈을 메우고 표면 형상(볼록/평면/오목) */
+  function mpGrooveDone(geo, n, sfx) {
     let g = "";
-    const cvx = mpContour === "convex" ? 5.0 : (mpContour === "concave" ? -3.4 : 0);
+    const cvx = mpContour === "convex" ? 4.2 : (mpContour === "concave" ? -3.4 : 0);
     (geo.cavities || []).forEach(function (cav) {
-      g += `<path d="${mpPolyStr(cav)}" fill="${MPH.weld}" stroke="${MPH.weldSt}" stroke-width="0.9" stroke-linejoin="round"/>`;
-      const ys = cav.map(function (p) { return p[1]; });
-      const y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-      for (let y = y0 + 2.2; y < y1 - 1.2; y += 3.4) {
-        const sp = mpSpanAt(cav, y);
-        if (!sp) continue;
-        const w = sp.xR - sp.xL;
-        if (w < 3.2) continue;
-        const b = Math.min(1.5, w * 0.12);
-        g += `<path d="M${nf(sp.xL + 0.8)},${nf(y)} Q${nf((sp.xL + sp.xR) / 2)},${nf(y + b)} ${nf(sp.xR - 0.8)},${nf(y)}" fill="none" stroke="#8a6130" stroke-width="0.45" opacity="0.85"/>`;
-      }
+      g += `<path d="${mpPolyStr(cav)}" fill="${MPH.weld}" stroke="${MPH.layer}" stroke-width="0.5" stroke-linejoin="round"/>`;
     });
     (geo.caps || []).forEach(function (c) {
       const sgn = c.dir === "down" ? 1 : -1;
-      const cy = c.y + sgn * cvx;
-      if (mpContour === "flush") {
-        g += `<path d="M${nf(c.xL)},${nf(c.y)} L${nf(c.xR)},${nf(c.y)}" fill="none" stroke="#ffe3ad" stroke-width="1.35"/>`;
+      const mid = (c.xL + c.xR) / 2;
+      if (!cvx) {
+        g += `<path d="M${nf(c.xL)},${nf(c.y)} L${nf(c.xR)},${nf(c.y)}" stroke="${MPH.weldSt}" stroke-width="1.3" stroke-linecap="round" fill="none"/>`;
+      } else if (cvx < 0) {
+        g += `<path d="M${nf(c.xL)},${nf(c.y)} Q${nf(mid)},${nf(c.y - sgn * cvx)} ${nf(c.xR)},${nf(c.y)} L${nf(c.xL)},${nf(c.y)} Z" fill="${MPH.layer}" fill-opacity="0.55" stroke="none"/>`;
+        g += `<path d="M${nf(c.xL)},${nf(c.y)} Q${nf(mid)},${nf(c.y - sgn * cvx)} ${nf(c.xR)},${nf(c.y)}" stroke="${MPH.weldSt}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
       } else {
-        g += `<path d="M${nf(c.xL)},${nf(c.y)} Q${nf((c.xL + c.xR) / 2)},${nf(cy)} ${nf(c.xR)},${nf(c.y)} Z" fill="${MPH.cap}" stroke="#ffe3ad" stroke-width="1.1" stroke-linejoin="round"/>`;
+        g += `<path d="M${nf(c.xL)},${nf(c.y)} Q${nf(mid)},${nf(c.y + sgn * cvx)} ${nf(c.xR)},${nf(c.y)} L${nf(c.xL)},${nf(c.y)} Z" fill="${MPH.weld}" stroke="none"/>`;
+        g += `<path d="M${nf(c.xL)},${nf(c.y)} Q${nf(mid)},${nf(c.y + sgn * cvx)} ${nf(c.xR)},${nf(c.y)}" stroke="${MPH.weldSt}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
       }
     });
-    g += `<text x="5" y="${geo.lblY}" font-size="4.6" fill="#6b8399">모재</text>`;
-    g += `<text x="70" y="81" text-anchor="middle" font-size="5" fill="#ffd88a">${geo.label} ${mpContourTxt()} · ${n}P</text>`;
     return g;
   }
   function mpGrooveFoot(geo, n, cur, RUN) {
     const pct = RUN ? Math.round(100 * Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 0;
+    if (!RUN && typeof mpWaiting !== "undefined" && mpWaiting) {
+      return `<text x="62" y="80" text-anchor="middle" font-size="4.4" fill="#f3b52b">다음 패스 대기 · P${pad(cur, 2)} · START</text>`;
+    }
     const t = RUN
       ? `용접 중 · ${geo.label} · P${pad(cur, 2)} · ${pct}%`
       : `${geo.label} · P${pad(cur, 2)} / ${n}P`;
-    return `<text x="70" y="81" text-anchor="middle" font-size="5" fill="${RUN ? "#f0b429" : "#7fd0ff"}">${t}</text>`
-      + `<text x="5" y="${geo.lblY}" font-size="4.6" fill="#6b8399">모재</text>`;
+    return `<text x="62" y="80" text-anchor="middle" font-size="4.2" fill="${RUN ? "#f3b52b" : MPH.dimTx}">${t}</text>`;
+  }
+  /* ---- 홈 단면 주석: 세라믹 백킹 · 루트 갭 치수 · 개방각 ---- */
+  function mpGrooveAnnot(geo) {
+    if (geo.v2) return mpVAnnot(geo);
+    let g = "";
+    if (geo.back) {
+      const b = geo.back;
+      g += `<rect x="${nf(b.xL)}" y="${nf(b.y + 8.0)}" width="${nf(b.xR - b.xL)}" height="3.4" rx="0.5" fill="${MPH.ceramic}" stroke="${MPH.ceramicSt}" stroke-width="0.55"/>`;
+      g += `<text x="${nf(b.xR + 1.6)}" y="${nf(b.y + 10.6)}" text-anchor="start" font-size="2.7" style="font-weight:600" fill="#93a9bf">세라믹 백킹</text>`;
+    }
+    if (geo.gap) {
+      const q = geo.gap;
+      const yb = geo.back ? geo.back.y : q.y;
+      const yd = yb + 3.2;                     /* 판 끝 바로 아래, 갭 폭을 재는 자리 */
+      const ys = Math.max(q.y, yb);
+      g += `<line x1="${nf(q.xL)}" y1="${nf(ys)}" x2="${nf(q.xL)}" y2="${nf(yd + 1.4)}" stroke="${MPH.dim}" stroke-width="0.4"/>`;
+      g += `<line x1="${nf(q.xR)}" y1="${nf(ys)}" x2="${nf(q.xR)}" y2="${nf(yd + 1.4)}" stroke="${MPH.dim}" stroke-width="0.4"/>`;
+      g += `<line x1="${nf(q.xL)}" y1="${nf(yd)}" x2="${nf(q.xR)}" y2="${nf(yd)}" stroke="${MPH.dim}" stroke-width="0.55"/>`;
+      const a = Math.min(2.2, Math.abs(q.xR - q.xL) * 0.34);
+      g += `<path d="M${nf(q.xL)},${nf(yd)} L${nf(q.xL + a)},${nf(yd - 1.1)} L${nf(q.xL + a)},${nf(yd + 1.1)} Z" fill="${MPH.dim}"/>`;
+      g += `<path d="M${nf(q.xR)},${nf(yd)} L${nf(q.xR - a)},${nf(yd - 1.1)} L${nf(q.xR - a)},${nf(yd + 1.1)} Z" fill="${MPH.dim}"/>`;
+      g += `<text x="${nf((q.xL + q.xR) / 2)}" y="${nf(yd + 4.0)}" text-anchor="middle" font-size="3.6" fill="${MPH.dimTx}" style="font-weight:700">${(Math.round(mpGap * 10) / 10).toFixed(1)}</text>`;
+    }
+    if (geo.gap && geo.back) {
+      const q = geo.gap, yb2 = geo.back.y;
+      /* 루트 비드 — 틈을 채우고 판 아래로 살짝 내려와 백킹에 눌린 모양 */
+      g += `<path d="M${nf(q.xL)},${nf(q.y)} L${nf(q.xL)},${nf(yb2 - 0.4)} Q${nf((q.xL + q.xR) / 2)},${nf(yb2 + 1.4)} ${nf(q.xR)},${nf(yb2 - 0.4)} L${nf(q.xR)},${nf(q.y)} Z" fill="url(#${_mpPat}w)" stroke="${MPH.fuse}" stroke-width="0.6" stroke-linejoin="round"/>`;
+    }
+    if (geo.gap && geo.back) {
+      const q = geo.gap;
+      g += `<ellipse cx="${nf((q.xL + q.xR) / 2)}" cy="${nf(geo.back.y - 4)}" rx="${nf((q.xR - q.xL) / 2 + 8)}" ry="7.5" fill="none" stroke="${MPH.dim}" stroke-width="0.45" stroke-dasharray="2.2 2" opacity="0.7"/>`;
+    }
+    if (geo.bevel) {
+      const bv = geo.bevel, C = MP_C, yT = bv.yTop;
+      const s = Math.sin(bv.ang * Math.PI / 180) * 4.6, c2 = Math.cos(bv.ang * Math.PI / 180) * 4.6;
+      const el = [C - bv.h - s, yT - c2], er = [C + bv.h + s, yT - c2];
+      g += `<line x1="${nf(C - bv.h)}" y1="${nf(yT)}" x2="${nf(el[0])}" y2="${nf(el[1])}" stroke="${MPH.dim}" stroke-width="0.45"/>`;
+      g += `<line x1="${nf(C + bv.h)}" y1="${nf(yT)}" x2="${nf(er[0])}" y2="${nf(er[1])}" stroke="${MPH.dim}" stroke-width="0.45"/>`;
+      const yA = Math.min(el[1], er[1]) - 1.1;
+      g += `<path d="M${nf(el[0])},${nf(el[1])} Q${C},${nf(yA)} ${nf(er[0])},${nf(er[1])}" fill="none" stroke="${MPH.dim}" stroke-width="0.45"/>`;
+      g += `<text x="${C}" y="${nf(yA - 1.5)}" text-anchor="middle" font-size="3.4" fill="${MPH.dimTx}" style="font-weight:700">${Math.round(bv.ang * 2)}°</text>`;
+    }
+    return g;
   }
 
-  /* ---- 홈 종류별 단면 형상 ---- */
+  /* ---- (74) V홈 WPS 조인트 상세 도해 주석 ----
+     백킹 바닥 밀착 · 위쪽 개방각 양방향 화살표 호 · 오른쪽 두께 t · 아래쪽 루트 갭 → 값 ← */
+  function mpVAnnot(geo) {
+    const v = geo.vgeo, T = v.T, B = v.B, C = v.C, half = v.half, g2 = v.g2;
+    let g = "";
+    /* 1) 세라믹 백킹 — 판 바닥에 빈틈없이 밀착 */
+    const b = geo.back;
+    g += `<rect x="${nf(b.xL)}" y="${nf(b.y)}" width="${nf(b.xR - b.xL)}" height="${nf(b.h)}" rx="0.35" fill="${MPH.ceramic}" stroke="${MPH.ceramicSt}" stroke-width="0.55"/>`;
+    g += `<text x="${nf(b.xR - 2.2)}" y="${nf(b.y + b.h * 0.62 + 0.9)}" text-anchor="end" font-size="2.7" style="font-weight:600" fill="#a8bdd0">세라믹 백킹</text>`;
+    /* 2) 위쪽 개방각 — 양쪽 홈 경사면 연장선 사이 양방향 화살표 호
+       (75) 캡이 모재 윗면(T) 위로 솟아도 호·각도 글씨와 겹치지 않게 위로 5단위 올리고 뷰박스 위쪽 여유를 둔다 */
+    const k = (v.yR - T) > 0.01 ? (half - g2) / (v.yR - T) : Math.tan(v.ang * Math.PI / 180);
+    const lift = 5.0;
+    const yExt = 2.4 - lift;
+    const xlT = C - half - (T - yExt) * k, xrT = C + half + (T - yExt) * k;
+    g += `<line x1="${nf(C - half)}" y1="${nf(T)}" x2="${nf(xlT)}" y2="${nf(yExt)}" stroke="${MPH.dim}" stroke-width="0.45"/>`;
+    g += `<line x1="${nf(C + half)}" y1="${nf(T)}" x2="${nf(xrT)}" y2="${nf(yExt)}" stroke="${MPH.dim}" stroke-width="0.45"/>`;
+    const yA = 6.4 - lift, yCtl = 0.2 - lift;
+    const xlA = C - half - (T - yA) * k, xrA = C + half + (T - yA) * k;
+    const qpt = function (t) {
+      const u = 1 - t;
+      return [u * u * xlA + 2 * u * t * C + t * t * xrA, u * u * yA + 2 * u * t * yCtl + t * t * yA];
+    };
+    const angTxt = `${Math.round(v.ang * 2)}°`, fsA = 3.5;
+    const gW = angTxt.length * fsA * 0.36 + 1.1;
+    const Nl = 30;
+    const ptsL = [], ptsR = [];
+    for (let i = 0; i <= Nl; i++) {
+      const p = qpt(i / Nl);
+      if (p[0] <= C - gW) ptsL.push(p);
+      if (p[0] >= C + gW) ptsR.push(p);
+    }
+    if (ptsL.length > 1) g += `<path d="M${ptsL.map(function (p) { return nf(p[0]) + "," + nf(p[1]); }).join(" L")}" fill="none" stroke="${MPH.dim}" stroke-width="0.45"/>`;
+    if (ptsR.length > 1) g += `<path d="M${ptsR.map(function (p) { return nf(p[0]) + "," + nf(p[1]); }).join(" L")}" fill="none" stroke="${MPH.dim}" stroke-width="0.45"/>`;
+    const arw = function (tip, from, sz) {
+      const dx = tip[0] - from[0], dy = tip[1] - from[1];
+      const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      const bx = tip[0] - ux * sz, by = tip[1] - uy * sz;
+      const px = -uy * sz * 0.42, py = ux * sz * 0.42;
+      return `<path d="M${nf(tip[0])},${nf(tip[1])} L${nf(bx + px)},${nf(by + py)} L${nf(bx - px)},${nf(by - py)} Z" fill="${MPH.dim}"/>`;
+    };
+    g += arw(qpt(0), qpt(1 / Nl), 2.4);
+    g += arw(qpt(1), qpt(1 - 1 / Nl), 2.4);
+    g += `<text x="${nf(C)}" y="${nf(yA - 1.0)}" text-anchor="middle" font-size="${fsA}" fill="${MPH.dimTx}" style="font-weight:700">${angTxt}</text>`;
+    /* 3) 오른쪽 두께 t — 모재 윗면~아랫면 세로 치수선 ↕ */
+    const xD = Math.min(116, C + half + 7.2);
+    g += `<line x1="${nf(xD)}" y1="${nf(T + 2.0)}" x2="${nf(xD)}" y2="${nf(B - 2.0)}" stroke="${MPH.dim}" stroke-width="0.5"/>`;
+    g += `<path d="M${nf(xD)},${nf(T + 0.2)} L${nf(xD - 0.85)},${nf(T + 2.6)} L${nf(xD + 0.85)},${nf(T + 2.6)} Z" fill="${MPH.dim}"/>`;
+    g += `<path d="M${nf(xD)},${nf(B - 0.2)} L${nf(xD - 0.85)},${nf(B - 2.6)} L${nf(xD + 0.85)},${nf(B - 2.6)} Z" fill="${MPH.dim}"/>`;
+    g += `<text x="${nf(xD + 1.7)}" y="${nf((T + B) / 2 + 1.4)}" text-anchor="start" font-size="4.4" fill="${MPH.dimTx}" style="font-weight:700;font-style:italic">t</text>`;
+    /* 4) 아래쪽 루트 갭 — 백킹 아래 세로 보조선 2줄 + 양쪽에서 마주 보는 화살표 → ← + 값 */
+    const q = geo.gap, yb0 = b.y + b.h;
+    g += `<line x1="${nf(q.xL)}" y1="${nf(yb0 + 0.7)}" x2="${nf(q.xL)}" y2="${nf(yb0 + 5.4)}" stroke="${MPH.dim}" stroke-width="0.45"/>`;
+    g += `<line x1="${nf(q.xR)}" y1="${nf(yb0 + 0.7)}" x2="${nf(q.xR)}" y2="${nf(yb0 + 5.4)}" stroke="${MPH.dim}" stroke-width="0.45"/>`;
+    const yG = yb0 + 3.0;
+    const aL = q.xL - 8.2, aR = q.xR + 8.2;
+    g += `<line x1="${nf(aL)}" y1="${nf(yG)}" x2="${nf(q.xL - 2.0)}" y2="${nf(yG)}" stroke="${MPH.dim}" stroke-width="0.5"/>`;
+    g += `<path d="M${nf(q.xL - 0.15)},${nf(yG)} L${nf(q.xL - 2.2)},${nf(yG - 0.9)} L${nf(q.xL - 2.2)},${nf(yG + 0.9)} Z" fill="${MPH.dim}"/>`;
+    g += `<line x1="${nf(aR)}" y1="${nf(yG)}" x2="${nf(q.xR + 2.0)}" y2="${nf(yG)}" stroke="${MPH.dim}" stroke-width="0.5"/>`;
+    g += `<path d="M${nf(q.xR + 0.15)},${nf(yG)} L${nf(q.xR + 2.2)},${nf(yG - 0.9)} L${nf(q.xR + 2.2)},${nf(yG + 0.9)} Z" fill="${MPH.dim}"/>`;
+    g += `<text x="${nf(aR + 1.8)}" y="${nf(yG + 1.2)}" text-anchor="start" font-size="3.4" fill="${MPH.dimTx}" style="font-weight:700">${(Math.round(mpGap * 10) / 10).toFixed(1)} mm</text>`;
+    return g;
+  }
+  /* ---- (74) V홈 비드 적층 — 참고 도면(JOINT DETAILS Sketch)대로:
+     1층 루트 1번 비드 하나 → 2·3 → 4·5 … 위로 갈수록 V홈 폭에 맞게 층당 비드가 늘고,
+     비늘(용착 비드) 곡선이 아래 비드·홈 벽에 빈틈없이 맞물리며, 맨 윗층은 윗면 위로 살짝 볼록한 캡으로 끝난다. */
+  function mpVRowCap(r) {
+    let m = 1;
+    while (m * (m + 1) / 2 <= r) m++;      /* 1 | 2,2 | 3,3,3 | 4,4,4,4 … */
+    return m;
+  }
+  function mpVRowPlan(n) {
+    n = Math.max(1, n);
+    const caps = [];
+    let sum = 0, R = 0;
+    while (sum < n && R < 10) { const c = mpVRowCap(R); caps.push(c); sum += c; R++; }
+    let ex = sum - n;
+    while (ex > 0) {
+      let done = false;
+      for (let r = R - 1; r >= 1; r--) {
+        if (caps[r] - 1 >= caps[r - 1]) { caps[r]--; ex--; done = true; break; }
+      }
+      if (!done) break;
+    }
+    return caps;
+  }
+  /* 비늘 윗 호 — 왼쪽은 가파르게 솟고 오른쪽은 완만하게 떨어지는 용착 비늘 곡선.
+     오른쪽 끝을 이웃 칸너머로 조금 늘려 다음 비늘이 앞에서 덮게 하면(겹침) 참고 도해처럼 비늘 끝이 뾰족하게 물린다. */
+  function mpVScallop(x0, x1, yb, H, ov) {
+    const w = Math.max(0.5, x1 - x0) + (ov || 0);
+    const cx = x0 + (x1 - x0) * 0.37, top = yb - H;
+    return "M" + nf(x0) + "," + nf(yb)
+      + " C" + nf(x0 + (x1 - x0) * 0.02) + "," + nf(yb - H * 0.56) + " " + nf(x0 + (x1 - x0) * 0.13) + "," + nf(top) + " " + nf(cx) + "," + nf(top)
+      + " C" + nf(x0 + (x1 - x0) * 0.64) + "," + nf(top) + " " + nf(x1 + (ov || 0) * 0.55) + "," + nf(yb - H * 0.50) + " " + nf(x1 + (ov || 0)) + "," + nf(yb);
+  }
+  function mpVScallopFill(x0, x1, yb, H, extra, ov) {
+    return mpVScallop(x0, x1, yb, H, ov)
+      + " L" + nf(x1 + (ov || 0)) + "," + nf(yb + extra) + " L" + nf(x0) + "," + nf(yb + extra) + " Z";
+  }
+  function mpVWeld(geo, n, cur, RUN, sfx) {
+    const v = geo.vgeo, T = v.T, B = v.B, C = v.C, yR = v.yR, half = v.half, g2 = v.g2;
+    const cav = geo.cavities[0];
+    const plan = mpVRowPlan(n);
+    const R = plan.length;
+    /* (75) 맨 윗층 캡이 모재 윗면(T) 위로 4.2단위 볼록 솟게 — 스케치처럼 캡 크라운이 윗면선 밖으로 드러난다 */
+    const capBulge = 4.2, capOut = 2.4;
+    let s, Hd;
+    if (R === 1) { Hd = 13.5; s = Hd / 1.3; }
+    else { s = (B - (T - capBulge)) / (R - 1 + 1.3); Hd = 1.3 * s; }
+    const prog = RUN ? Math.max(0.05, Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 1;
+    /* 용착부 클립: 홈 단면 + 윗면 위로 솟는 캡 여유 */
+    const clipPoly = [
+      [C - half - capOut, T + 0.4], [C - half - capOut, T - capBulge - 1.4],
+      [C + half + capOut, T - capBulge - 1.4], [C + half + capOut, T + 0.4],
+      [C + half, T + 0.4], [C + g2, yR], [C + g2, B + 0.25], [C - g2, B + 0.25], [C - g2, yR], [C - half, T + 0.4]
+    ];
+    let body = "";
+    let num = 1;
+    const rows = [];
+    for (let r = 0; r < R; r++) {
+      const yb = B - r * s;
+      const k = plan[r];
+      let xL, xR;
+      if (r === R - 1 && R > 1) { xL = C - half - capOut; xR = C + half + capOut; }
+      else {
+        /* 비드 호 끝이 홈 벽·아래층에 닿도록 비드 꼭대기 높이의 홈 폭을 쓴다 */
+        const yy = Math.max(T + 0.4, Math.min(B - 0.3, yb - Hd * 0.96));
+        const sp = mpSpanAt(cav, yy);
+        xL = sp ? sp.xL : C - g2; xR = sp ? sp.xR : C + g2;
+      }
+      const w = (xR - xL) / k;
+      const beads = [];
+      for (let i = 0; i < k; i++) beads.push({ num: num++, x0: xL + w * i, x1: xL + w * (i + 1), w: w });
+      rows.push({ r: r, yb: yb, H: Hd, beads: beads });
+    }
+    const extra = Math.min(s * 0.98, Hd * 0.92);
+    for (let rr = R - 1; rr >= 0; rr--) {
+      const row = rows[rr];
+      row.beads.forEach(function (b) {
+        const pending = b.num > cur, isCur = b.num === cur;
+        if (pending && RUN) return;
+        const ov = pending ? 0 : b.w * 0.14;
+        const dF = mpVScallopFill(b.x0, b.x1, row.yb, row.H, extra, ov);
+        const dA = mpVScallop(b.x0, b.x1, row.yb, row.H, ov);
+        if (pending) {
+          body += `<path d="${dA}" fill="none" stroke="${MPH.ghostEdge}" stroke-width="0.5" stroke-linecap="round"/>`;
+        } else if (isCur) {
+          if (RUN && prog < 1) {
+            const cid2 = "mpvp" + sfx + (_mpClipSeq++);
+            const wp = Math.max(0.05, prog) * b.w;
+            body += `<clipPath id="${cid2}"><rect x="${nf(b.x0 - 0.8)}" y="${nf(row.yb - row.H - 1.5)}" width="${nf(wp + 1.6)}" height="${nf(row.H + s + 2)}"/></clipPath>`;
+            body += `<path d="${dF}" fill="url(#${_mpPat}c)" fill-opacity="0.28"/>`;
+            body += `<path d="${dF}" fill="url(#${_mpPat}c)" clip-path="url(#${cid2})"/>`;
+          } else {
+            body += `<path d="${dF}" fill="url(#${_mpPat}c)"/>`;
+          }
+          body += `<path d="${dA}" fill="none" stroke="${MPH.curEdge}" stroke-width="0.75" stroke-linecap="round"/>`;
+        } else {
+          body += `<path d="${dF}" fill="url(#${_mpPat}w)"/>`;
+          body += `<path d="${dA}" fill="none" stroke="${MPH.beadEdge}" stroke-width="0.55" stroke-linecap="round"/>`;
+        }
+      });
+    }
+    /* 번호·터치 영역 — 아래층이 앞에 보이는 순서(위층부터)로 얹는다 */
+    let hits = "";
+    for (let rr = R - 1; rr >= 0; rr--) {
+      const row = rows[rr];
+      row.beads.forEach(function (b) {
+        const pending = b.num > cur, isCur = b.num === cur;
+        if (pending && RUN) return;
+        const fs = Math.min(4.7, b.w * 0.44, row.H * 0.52);
+        const ink = isCur ? MPH.curInk : (b.num < cur ? MPH.ink : MPH.inkGhost);
+        const tx = b.x0 + b.w * 0.45, ty = row.yb - row.H * 0.46 + fs * 0.33;
+        const hit = [[b.x0, row.yb - row.H], [b.x1, row.yb - row.H], [b.x1, row.yb - row.H * 0.12], [b.x0, row.yb - row.H * 0.12]];
+        hits += `<g class="mp-bead" data-pass="${b.num}"><path d="${mpPolyStr(hit)}" fill="transparent"/>`
+          + (fs >= 1.9 ? `<text x="${nf(tx)}" y="${nf(ty)}" text-anchor="middle" font-size="${nf(fs)}" fill="${ink}" style="pointer-events:none">${b.num}</text>` : "")
+          + `</g>`;
+      });
+    }
+    const cid = "mpvc" + sfx + (_mpClipSeq++);
+    return `<clipPath id="${cid}"><path d="${mpPolyStr(clipPoly)}"/></clipPath>`
+      + `<g clip-path="url(#${cid})">${body}</g>` + hits;
+  }
+  /* ---- 계산 입력값 → 도해 단위 (각도는 중심선 기준 한쪽 각도, 탄젠트 값) ---- */
+  function mpCalcU() {
+    const ang = Math.max(10, Math.min(45, mpAngle));
+    return {
+      ang: ang,
+      tanH: Math.tan(ang * Math.PI / 180),     // 중심선(수직)에서 한쪽 벽까지의 각도
+      g2: Math.max(0.5, mpGap) * MP_U_MM / 2,   // 루트 갭 반폭(단위)
+      face: Math.max(0, mpFace) * MP_U_MM        // 루트 페이스(단위)
+    };
+  }
+  /* ---- 홈 종류별 단면 형상: 계산 입력(각도·루트 갭·루트 페이스)으로 벽이 벌어지거나 좁아진다 ---- */
+  const MP_T = 10, MP_B = 62, MP_C = 62;
   const MP_GROOVE = {
     V: function (n) {
-      const T = 20, R = 52, B = 73, hw = 29, gp = 1.9, CX = 70;
-      const left = [[11, T], [CX - hw, T], [CX - gp, R], [CX - gp, B], [11, B]];
-      const right = [[129, T], [CX + hw, T], [CX + gp, R], [CX + gp, B], [129, B]];
-      const cav = [[CX - hw, T], [CX + hw, T], [CX + gp, R], [CX - gp, R]];
+      const T = MP_T, B = MP_B, C = MP_C, c = mpCalcU();
+      const yR = Math.max(T + 7, B - c.face);
+      const half = Math.min(44, c.g2 + (yR - T) * c.tanH);
+      const left = [[4, T], [C - half, T], [C - c.g2, yR], [C - c.g2, B], [4, B]];
+      const right = [[120, T], [C + half, T], [C + c.g2, yR], [C + c.g2, B], [120, B]];
+      const cav = [[C - half, T], [C + half, T], [C + c.g2, yR], [C + c.g2, B], [C - c.g2, B], [C - c.g2, yR]];
+      /* (74) WPS 조인트 상세 도해: 백킹은 판 바닥에 밀착, 루트 갭은 판 끝면 사이 실제 틈 */
+      const backHalf = Math.max(c.g2 + 6.5, Math.min(half, 46));
       return {
-        label: "V홈", lblY: T - 5, note: "60° 개선",
+        label: "V홈", note: `한쪽 ${Math.round(c.ang)}°`,
+        v2: true,
         plates: [left, right], cavities: [cav],
-        beams: [{ poly: cav, yTop: T + 1.4, yBot: R - 1.2, n: n }],
-        caps: [{ y: T, xL: CX - hw, xR: CX + hw, dir: "up" }]
+        beams: [],
+        caps: [{ y: T, xL: C - half, xR: C + half, dir: "up" }],
+        bevel: { h: half, ang: c.ang, yTop: T },
+        gap: { xL: C - c.g2, xR: C + c.g2, y: B },
+        back: { xL: C - backHalf, xR: C + backHalf, y: B, h: 8.0 },
+        vgeo: { T: T, B: B, C: C, yR: yR, half: half, g2: c.g2, ang: c.ang }
       };
     },
     X: function (n) {
-      const T = 12, C = 42, B = 74, ht = 28, hb = 23, gp = 1.9, CX = 70;
-      const left = [[11, T], [CX - ht, T], [CX - gp, C], [CX - hb, B], [11, B]];
-      const right = [[129, T], [CX + ht, T], [CX + gp, C], [CX + hb, B], [129, B]];
-      const cavT = [[CX - ht, T], [CX + ht, T], [CX + gp, C], [CX - gp, C]];
-      const cavB = [[CX - gp, C], [CX + gp, C], [CX + hb, B], [CX - hb, B]];
+      const T = MP_T, B = MP_B, C = MP_C, c = mpCalcU();
+      const M = (T + B) / 2;
+      const rf = Math.max(0.5, c.face / 2);
+      const y1 = Math.max(T + 6, M - rf), y2 = Math.min(B - 6, M + rf);
+      const hT = Math.min(44, c.g2 + (y1 - T) * c.tanH);
+      const hB = Math.min(44, c.g2 + (B - y2) * c.tanH);
+      const left = [[4, T], [C - hT, T], [C - c.g2, y1], [C - c.g2, y2], [C - hB, B], [4, B]];
+      const right = [[120, T], [C + hT, T], [C + c.g2, y1], [C + c.g2, y2], [C + hB, B], [120, B]];
+      const cavT = [[C - hT, T], [C + hT, T], [C + c.g2, y1], [C - c.g2, y1]];
+      const cavB = [[C - c.g2, y2], [C + c.g2, y2], [C + hB, B], [C - hB, B]];
       const nB = Math.max(1, Math.ceil(n / 2)), nT = Math.max(0, n - nB);
-      const beams = [{ poly: cavB, yTop: C + 1.2, yBot: B - 1.4, n: nB, bottomUp: false }];
-      if (nT > 0) beams.push({ poly: cavT, yTop: T + 1.4, yBot: C - 1.2, n: nT });
+      const beams = [{ poly: cavB, yTop: y2 + 0.8, yBot: B - 0.8, n: nB }];
+      if (nT > 0) beams.push({ poly: cavT, yTop: T + 0.8, yBot: y1 - 0.8, n: nT });
       return {
-        label: "X홈", lblY: T - 3.5, note: "양면 개선",
+        label: "X홈", note: "양면 개선",
         plates: [left, right], cavities: [cavT, cavB], beams: beams,
-        caps: [{ y: T, xL: CX - ht, xR: CX + ht, dir: "up" }, { y: B, xL: CX - hb, xR: CX + hb, dir: "down" }]
+        caps: [{ y: T, xL: C - hT, xR: C + hT, dir: "up" }, { y: B, xL: C - hB, xR: C + hB, dir: "down" }],
+        bevel: { h: hT, ang: c.ang, yTop: T },
+        gap: { xL: C - c.g2, xR: C + c.g2, y: y2 },
+        back: { xL: C - c.g2 - 9, xR: C + c.g2 + 9, y: B }
       };
     },
     U: function (n) {
-      const T = 20, CY = 46, r = 26, CX = 70, B = 76;
-      const arcL = mpArcPts(CX, CY, r, 180, 90, 8);
-      const arcR = mpArcPts(CX, CY, r, 0, 90, 8);
-      const left = [[11, T], [CX - r, T], [CX - r, CY]].concat(arcL).concat([[CX, B], [11, B]]);
-      const right = [[129, T], [CX + r, T], [CX + r, CY]].concat(arcR).concat([[CX, B], [129, B]]);
-      const cav = [[CX - r, T], [CX + r, T], [CX + r, CY]].concat(mpArcPts(CX, CY, r, 0, 180, 14));
+      const T = MP_T, B = MP_B, C = MP_C, c = mpCalcU();
+      const yR = Math.max(T + 18, B - c.face);
+      const r = Math.max(c.g2, 9);
+      const sy = Math.max(T + 5, yR - r);
+      const half = Math.min(44, r + Math.max(0, sy - T) * c.tanH);
+      const arcL = mpArcPts(C, sy, r, 180, 90, 10);
+      const arcR = mpArcPts(C, sy, r, 0, 90, 10);
+      const left = [[4, T], [C - half, T], [C - r, sy]].concat(arcL.slice(1)).concat([[C, B], [4, B]]);
+      const right = [[120, T], [C + half, T], [C + r, sy]].concat(arcR.slice(1)).concat([[C, B], [120, B]]);
+      const cav = [[C - half, T], [C + half, T], [C + r, sy]].concat(mpArcPts(C, sy, r, 0, 180, 18));
       return {
-        label: "U홈", lblY: T - 5, note: "둥근 바닥",
+        label: "U홈", note: "둥근 바닥",
         plates: [left, right], cavities: [cav],
-        beams: [{ poly: cav, yTop: T + 1.4, yBot: CY + r - 1.2, n: n }],
-        caps: [{ y: T, xL: CX - r, xR: CX + r, dir: "up" }]
+        beams: [{ poly: cav, yTop: T + 0.8, yBot: yR - 1.2, n: n }],
+        caps: [{ y: T, xL: C - half, xR: C + half, dir: "up" }],
+        bevel: { h: half, ang: c.ang, yTop: T },
+        gap: { xL: C - c.g2, xR: C + c.g2, y: B },
+        back: { xL: C - c.g2 - 9, xR: C + c.g2 + 9, y: B }
       };
     },
     J: function (n) {
-      const T = 18, CX = 70, B = 74;
-      const left = [[11, T], [CX - 2.2, T], [CX - 2.2, B], [11, B]];
-      const right = [[129, T], [108, T], [86, 32], [76, 44], [72.5, 50], [71.6, 56], [71.6, B], [129, B]];
-      const cav = [[CX - 2.2, T], [108, T], [86, 32], [76, 44], [72.5, 50], [71.6, 56], [CX - 2.2, 56]];
+      const T = MP_T, B = MP_B, C = MP_C, c = mpCalcU();
+      const yR = Math.max(T + 7, B - c.face);
+      const half = Math.min(44, c.g2 + (yR - T) * c.tanH);
+      const curveRootUp = mpBezPts([C + c.g2, yR], [C + half, yR], [C + half, T], 10);
+      const crTopDown = curveRootUp.slice().reverse();
+      const left = [[4, T], [C - c.g2, T], [C - c.g2, B], [4, B]];
+      const right = [[120, T]].concat(crTopDown).concat([[C + c.g2, B], [120, B]]);
+      const cav = [[C - c.g2, T]].concat(crTopDown).concat([[C - c.g2, yR]]);
       return {
-        label: "J홈", lblY: T - 4.5, note: "한쪽 J곡선",
+        label: "J홈", note: "한쪽 J곡선",
         plates: [left, right], cavities: [cav],
-        beams: [{ poly: cav, yTop: T + 1.4, yBot: 54.6, n: n }],
-        caps: [{ y: T, xL: CX - 2.2, xR: 108, dir: "up" }]
+        beams: [{ poly: cav, yTop: T + 0.8, yBot: yR - 0.8, n: n }],
+        caps: [{ y: T, xL: C - c.g2, xR: C + half, dir: "up" }],
+        bevel: { h: half, ang: c.ang, yTop: T },
+        gap: { xL: C - c.g2, xR: C + c.g2, y: yR },
+        back: { xL: C - c.g2 - 9, xR: C + c.g2 + 9, y: B }
       };
     },
     K: function (n) {
-      const T = 14, C = 42, B = 74, CX = 70;
-      const left = [[11, T], [CX - 2, T], [CX - 2, B], [11, B]];
-      const right = [[129, T], [96, T], [72, C], [94, B], [129, B]];
-      const cavT = [[CX - 2, T], [96, T], [72, C], [CX - 2, C]];
-      const cavB = [[CX - 2, C], [72, C], [94, B], [CX - 2, B]];
+      const T = MP_T, B = MP_B, C = MP_C, c = mpCalcU();
+      const M = (T + B) / 2;
+      const hT = Math.min(44, c.g2 + (M - T) * c.tanH);
+      const hB = Math.min(44, c.g2 + (B - M) * c.tanH);
+      const left = [[4, T], [C - c.g2, T], [C - c.g2, B], [4, B]];
+      const right = [[120, T], [C + hT, T], [C + c.g2, M], [C + hB, B], [120, B]];
+      const cavT = [[C - c.g2, T], [C + hT, T], [C + c.g2, M], [C - c.g2, M]];
+      const cavB = [[C - c.g2, M], [C + c.g2, M], [C + hB, B], [C - c.g2, B]];
       const nB = Math.max(1, Math.ceil(n / 2)), nT = Math.max(0, n - nB);
-      const beams = [{ poly: cavB, yTop: C + 1.2, yBot: B - 1.4, n: nB, bottomUp: false }];
-      if (nT > 0) beams.push({ poly: cavT, yTop: T + 1.4, yBot: C - 1.2, n: nT });
+      const beams = [{ poly: cavB, yTop: M + 0.8, yBot: B - 0.8, n: nB }];
+      if (nT > 0) beams.push({ poly: cavT, yTop: T + 0.8, yBot: M - 0.8, n: nT });
       return {
-        label: "K홈", lblY: T - 3.5, note: "K 개선(양면)",
+        label: "K홈", note: "K 개선(양면)",
         plates: [left, right], cavities: [cavT, cavB], beams: beams,
-        caps: [{ y: T, xL: CX - 2, xR: 96, dir: "up" }, { y: B, xL: CX - 2, xR: 94, dir: "down" }]
+        caps: [{ y: T, xL: C - c.g2, xR: C + hT, dir: "up" }, { y: B, xL: C - c.g2, xR: C + hB, dir: "down" }],
+        bevel: { h: hT, ang: c.ang, yTop: T },
+        gap: { xL: C - c.g2, xR: C + c.g2, y: B },
+        back: { xL: C - c.g2 - 9, xR: C + c.g2 + 9, y: B }
       };
     },
     L: function (n) {
-      const T = 18, CX = 70, B = 74;
-      const left = [[11, T], [CX - 2, T], [CX - 2, B], [11, B]];
-      const right = [[129, T], [104, T], [75, 48], [75, B], [129, B]];
-      const cav = [[CX - 2, T], [104, T], [75, 48], [75, 66], [CX - 2, 66]];
+      const T = MP_T, B = MP_B, C = MP_C, c = mpCalcU();
+      const yR = Math.max(T + 7, B - c.face);
+      const half = Math.min(44, c.g2 + (yR - T) * c.tanH);
+      const left = [[4, T], [C - c.g2, T], [C - c.g2, B], [4, B]];
+      const right = [[120, T], [C + half, T], [C + c.g2, yR], [C + c.g2, B], [120, B]];
+      const cav = [[C - c.g2, T], [C + half, T], [C + c.g2, yR], [C - c.g2, yR]];
       return {
-        label: "L홈", lblY: T - 4.5, note: "단면 베벨",
+        label: "L홈", note: "단면 베벨",
         plates: [left, right], cavities: [cav],
-        beams: [{ poly: cav, yTop: T + 1.4, yBot: 64.6, n: n }],
-        caps: [{ y: T, xL: CX - 2, xR: 104, dir: "up" }]
+        beams: [{ poly: cav, yTop: T + 0.8, yBot: yR - 0.8, n: n }],
+        caps: [{ y: T, xL: C - c.g2, xR: C + half, dir: "up" }],
+        bevel: { h: half, ang: c.ang, yTop: T },
+        gap: { xL: C - c.g2, xR: C + c.g2, y: yR },
+        back: { xL: C - c.g2 - 9, xR: C + c.g2 + 9, y: B }
       };
     },
     I: function (n) {
-      const T = 20, B = 74, CX = 70, gp = 3.2;
-      const left = [[11, T], [CX - gp, T], [CX - gp, B], [11, B]];
-      const right = [[129, T], [CX + gp, T], [CX + gp, B], [129, B]];
-      const cav = [[CX - gp, T], [CX + gp, T], [CX + gp, B], [CX - gp, B]];
+      const T = MP_T, B = MP_B, C = MP_C, c = mpCalcU();
+      const g2 = Math.max(0.8, c.g2);
+      const left = [[4, T], [C - g2, T], [C - g2, B], [4, B]];
+      const right = [[120, T], [C + g2, T], [C + g2, B], [120, B]];
+      const cav = [[C - g2, T], [C + g2, T], [C + g2, B], [C - g2, B]];
       return {
-        label: "I홈", lblY: T - 5, note: "맞대기 직선",
+        label: "I홈", note: "맞대기 직선",
         plates: [left, right], cavities: [cav],
-        beams: [{ poly: cav, yTop: T + 1.5, yBot: B - 1.5, n: n, maxPerRow: 1 }],
-        caps: [{ y: T, xL: CX - gp, xR: CX + gp, dir: "up" }]
+        beams: [{ poly: cav, yTop: T + 0.8, yBot: B - 0.8, n: n, maxPerRow: 1 }],
+        caps: [{ y: T, xL: C - g2, xR: C + g2, dir: "up" }],
+        bevel: { h: g2, ang: 0, yTop: T },
+        gap: { xL: C - g2, xR: C + g2, y: B },
+        back: { xL: C - g2 - 9, xR: C + g2 + 9, y: B }
       };
     },
     SURF: function (n) {
-      const B = 74, S = 48, L = 12, R = 128;
-      const rows = Math.max(1, Math.ceil(n / 6));
-      const H = Math.min(30, rows * 8.4);
-      const plate = [[L, S], [R, S], [R, B], [L, B]];
-      const cav = [[L, S - H], [R, S - H], [R, S], [L, S]];
+      const B = MP_B, S = 46;
+      const rows = Math.max(1, Math.ceil(n / 8));
+      const H = Math.min(24, rows * 8.2);
+      const plate = [[4, S], [120, S], [120, B], [4, B]];
+      const cav = [[6, S - H], [118, S - H], [120, S], [4, S]];
       return {
-        label: "육성", lblY: 12, note: "표면 육성",
+        label: "육성", note: "표면 육성",
         plates: [plate], cavities: [cav],
-        beams: [{ poly: cav, yTop: S - H + 1.2, yBot: S + 0.5, n: n, maxPerRow: 9, rows: rows }],
-        caps: [{ y: S - H, xL: L, xR: R, dir: "up" }]
+        beams: [{ poly: cav, yTop: S - H + 1.2, yBot: S - 0.4, n: n, maxPerRow: 9, rows: rows }],
+        caps: [{ y: S - H, xL: 6, xR: 118, dir: "up" }]
       };
     }
   };
 
-  /* ---- 필렛(ㄴ자) 다층 패스: 15°~75° 토치 각도선 유지 ---- */
-  const MP_FILLET_LEG = 42;
-  function mpBuildFillet(n, cur, RUN) {
-    const OX = 30, OY = 66, LEG = MP_FILLET_LEG;
-    const metal = `<path d="M10,8 L${OX},8 L${OX},${OY} L134,${OY} L134,74 L10,74 Z" fill="${MPH.metal}" stroke="${MPH.metalSt}" stroke-width="0.9" stroke-linejoin="round"/>`;
-    const cav = [[OX, OY - LEG], [OX + LEG, OY], [OX, OY]];
-    let g = metal + mpCavity(cav);
-    const arcR = 46;
-    let ang = "";
-    ang += `<path d="M${(OX + arcR).toFixed(1)},${OY} A${arcR},${arcR} 0 0,0 ${(OX + arcR * Math.cos(82 * Math.PI / 180)).toFixed(1)},${(OY - arcR * Math.sin(82 * Math.PI / 180)).toFixed(1)}" fill="none" stroke="#334155" stroke-width="0.7" stroke-dasharray="2 2"/>`;
-    [15, 30, 45, 60, 75].forEach(function (dg) {
-      const rad = dg * Math.PI / 180;
-      const x1 = OX + 15 * Math.cos(rad), y1 = OY - 15 * Math.sin(rad);
-      const x2 = OX + arcR * Math.cos(rad), y2 = OY - arcR * Math.sin(rad);
-      ang += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#3b4d63" stroke-width="0.55"/>`;
-      const lx = OX + (arcR + 6.5) * Math.cos(rad), ly = OY - (arcR + 6.5) * Math.sin(rad) + 1.5;
-      ang += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="4.2" fill="#64809c">${dg}°</text>`;
-    });
-    // 층 배치: 꼭짓점에서 대각선으로 1,2,3... 개씩 (경사면과 나란한 층)
-    g += ang;
-    const layers = [];
-    let rem = n, L = 1;
-    while (rem > 0) { const c = Math.min(rem, L); layers.push(c); rem -= c; L++; }
-    const step = Math.min(13, (LEG - 2) / Math.max(0.8, layers.length - 0.5));
-    const prog = RUN ? Math.max(0.07, Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 1;
-    let no = 1, curAng = 45, curBx = OX + step * 0.6, curBy = OY - step * 0.6;
-    layers.forEach(function (cnt, li) {
-      for (let i = 0; i < cnt; i++) {
-        const px = OX + (li - i + 0.5) * step + step * 0.16;
-        const py = OY - (i + 0.5) * step - step * 0.16;
-        const isCur = no === cur, isDone = no < cur;
-        if (isCur) {
-          curBx = px; curBy = py;
-          const baseAng = cnt === 1 ? 45 : (60 - (i / Math.max(1, cnt - 1)) * 30);
-          curAng = Math.max(15, Math.min(75, baseAng + (Number(state.shiftR) || 0) * 0.15));
+  /* ---- 필렛(ㄴ자) 다층 패스: 세로 샤프트가 가운데 서고 좌·우 판이 양옆에 붙는 T조인트 ----
+     (73) 루트 비드가 수평판·수직판 모서리에 붙고, 다음 패스들이 수직판 면을 타고 위로 올라가며
+     비드가 계단처럼 쌓인다. V홈 72번과 같은 그림체(은회색 그라데이션 용착, 가는 윤곽 한 줄,
+     융합선, 모재 사선 해칭, 현재 패스만 주황, 비드마다 같은 크기 번호).
+     L(좌측)·L+R(양쪽)·R(우측) 선택과 교대 번호(홀수 R·짝수 L)는 그대로. */
+  function mpFilletFrame() {
+    return { CX: 58, VW: 16, VX: 50, OX: 66, OY: 63, PB: 75, L: 4, R: 120, TOP: 4 };
+  }
+  function mpFilletLeg() {
+    return Math.max(15, Math.min(36, mpLeg * MP_LEG_U));
+  }
+  function mpFilletSides(n, side) {
+    if (side === "L") return [{ s: "L", cnt: n }];
+    if (side === "R") return [{ s: "R", cnt: n }];
+    const out = [{ s: "R", cnt: Math.ceil(n / 2) }];
+    const nL = Math.floor(n / 2);
+    if (nL > 0) out.push({ s: "L", cnt: nL });
+    return out;
+  }
+  /* --- 겹치기(LAP) 가 쓰는 기존 호(弧) 층 함수 — 그대로 둔다 --- */
+  /* 코너에서 f(0~1)배 — 다리끝을 잇는 빗면(표면 형상 볼록/오목 반영) */
+  function mpFilletCurve(c, f) {
+    const cvx = mpContour === "convex" ? 0.11 : (mpContour === "concave" ? -0.09 : 0);
+    const pts = [];
+    const N = 16;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const b = cvx * c.leg * f * Math.sin(Math.PI * t) * Math.SQRT1_2;
+      pts.push([c.x + c.dir * (c.leg * f * t + b), c.y - (c.leg * f * (1 - t) + b)]);
+    }
+    return pts;
+  }
+  function mpFilletBand(c, f0, f1) {
+    const a = mpFilletCurve(c, f1), b = mpFilletCurve(c, f0);
+    return mpPolyStr(a.concat(b.slice().reverse()));
+  }
+  function mpFilletArcPath(c, f) {
+    return "M" + mpFilletCurve(c, f).map(function (p) { return nf(p[0]) + "," + nf(p[1]); }).join(" L");
+  }
+  /* 코너 하나에 cnt겹 — numOf(k) 가 k층의 패스 번호 (겹치기 LAP 전용) */
+  function mpFilletStack(c, cnt, cur, RUN, sfx, prog, numOf) {
+    let g = "";
+    let curK = 0;
+    for (let k = 1; k <= cnt; k++) if (numOf(k) === cur) curK = k;
+    for (let k = 1; k <= cnt; k++) {
+      if (numOf(k) >= cur) continue;
+      g += `<path d="${mpFilletBand(c, (k - 1) / cnt, k / cnt)}" fill="${MPH.bead}" stroke="${MPH.beadEdge}" stroke-width="0.5" stroke-linejoin="round"/>`;
+    }
+    if (curK) {
+      const d = mpFilletBand(c, (curK - 1) / cnt, curK / cnt);
+      if (RUN && prog < 1) {
+        const cid = "mpw" + sfx + (_mpClipSeq++);
+        const wedge = [[c.x, c.y]];
+        const aa = Math.max(2, prog * 90);
+        for (let i = 0; i <= 12; i++) {
+          const a = (aa * i / 12) * Math.PI / 180;
+          wedge.push([c.x + c.dir * c.leg * 1.25 * Math.sin(a), c.y - c.leg * 1.25 * Math.cos(a)]);
         }
-        if (!(RUN && no > cur)) {
-          const fill = isCur ? MPH.cur : (isDone ? MPH.done : MPH.wait);
-          const stroke = isCur ? MPH.curSt : (isDone ? MPH.doneSt : MPH.waitSt);
-          const txt = isCur ? "#160f00" : (isDone ? "#fff0d0" : "#7e93aa");
-          const op = (isCur && RUN) ? prog.toFixed(2) : "1";
-          const w = step * 1.02, t = step * 0.68;
-          g += `<g class="mp-bead" data-pass="${no}" fill-opacity="${op}">`;
-          g += `<g transform="translate(${nf(px)},${nf(py)}) rotate(-45)">`;
-          g += `<path d="M${nf(-w / 2)},0 Q0,${nf(-t)} ${nf(w / 2)},0 Q0,${nf(t * 0.62)} ${nf(-w / 2)},0 Z" fill="${fill}" stroke="${stroke}" stroke-width="${isCur ? 1.05 : 0.5}" stroke-linejoin="round"/>`;
-          g += `</g>`;
-          const fdig = String(no).length;
-          const fs = Math.min(6.2, Math.max(2.6, step * (fdig > 1 ? 0.34 : 0.56)));
-          if (step >= 4.6) g += `<text x="${nf(px)}" y="${nf(py + fs * 0.36)}" text-anchor="middle" font-size="${nf(fs)}" fill="${txt}" style="pointer-events:none">${no}</text>`;
-          g += `</g>`;
-        }
-        no++;
+        g += `<clipPath id="${cid}"><path d="${mpPolyStr(wedge)}"/></clipPath>`;
+        g += `<path d="${d}" fill="${MPH.cur}" fill-opacity=".22" stroke="${MPH.curEdge}" stroke-width="0.5" stroke-opacity=".7"/>`;
+        g += `<path d="${d}" fill="${MPH.cur}" clip-path="url(#${cid})"/>`;
+      } else {
+        g += `<path d="${d}" fill="${MPH.cur}" stroke="${MPH.curEdge}" stroke-width="0.6" stroke-linejoin="round"/>`;
       }
-    });
-    // 현재 패스 토치 노즐·중심선
-    const radT = curAng * Math.PI / 180;
-    const tx = curBx + 20 * Math.cos(radT), ty = curBy - 20 * Math.sin(radT);
-    g += `<line x1="${nf(curBx)}" y1="${nf(curBy)}" x2="${nf(tx)}" y2="${nf(ty)}" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/>`;
-    g += `<circle cx="${nf(curBx)}" cy="${nf(curBy)}" r="1.3" fill="#38bdf8"/>`;
-    g += `<text x="14" y="16" font-size="4.4" fill="#6b8399">모재</text>`;
-    g += `<text x="136" y="12" text-anchor="end" font-size="4.2" fill="#56708a">T조인트 필렛</text>`;
-    const pct = RUN ? Math.round(100 * Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 0;
-    g += RUN
-      ? `<text x="72" y="81" text-anchor="middle" font-size="5" fill="#f0b429">필렛 용접 중 · P${pad(cur, 2)} · ${curAng.toFixed(0)}° · ${pct}%</text>`
-      : `<text x="72" y="81" text-anchor="middle" font-size="5" fill="#7fd0ff">필렛 ${layers.length}층 · P${pad(cur, 2)} (${curAng.toFixed(0)}°)</text>`;
+    }
+    if (!RUN) {
+      for (let k = 1; k <= cnt; k++) {
+        if (numOf(k) <= cur) continue;
+        g += `<path d="${mpFilletArcPath(c, k / cnt)}" fill="none" stroke="${MPH.ghostEdge}" stroke-width="0.5"/>`;
+      }
+    }
+    for (let k = 1; k <= cnt; k++) {
+      const num = numOf(k);
+      if (RUN && num > cur) continue;
+      const t = (k - 0.5) / cnt;
+      const px = c.x + c.dir * c.leg * t * 0.5;
+      const py = c.y - c.leg * t * 0.5;
+      const fs = Math.min(4.6, (c.leg / cnt) * 0.9);
+      if (fs < 2.0) continue;
+      const d = mpFilletBand(c, (k - 1) / cnt, k / cnt);
+      const ink = num === cur ? MPH.curInk : (num < cur ? MPH.ink : MPH.inkGhost);
+      g += `<g class="mp-bead" data-pass="${num}"><path d="${d}" fill="transparent"/>`
+        + `<text x="${nf(px)}" y="${nf(py + fs * 0.36)}" text-anchor="middle" font-size="${nf(fs)}" fill="${ink}" style="pointer-events:none">${num}</text></g>`;
+    }
     return g;
   }
-  function mpFilletDone(n) {
-    const OX = 30, OY = 66, leg = MP_FILLET_LEG;
-    const metal = `<path d="M10,8 L${OX},8 L${OX},${OY} L134,${OY} L134,74 L10,74 Z" fill="${MPH.metal}" stroke="${MPH.metalSt}" stroke-width="0.9" stroke-linejoin="round"/>`;
-    const midX = OX + leg * 0.5, midY = OY - leg * 0.5;
-    const ctrl = mpContour === "convex" ? [midX + 6.5, midY - 6.5] : (mpContour === "concave" ? [midX - 5.5, midY + 5.5] : [midX, midY]);
-    let g = metal;
-    g += `<path d="M${OX},${OY - leg} Q${ctrl[0].toFixed(1)},${ctrl[1].toFixed(1)} ${OX + leg},${OY} L${OX},${OY} Z" fill="${MPH.weld}" stroke="${MPH.weldSt}" stroke-width="0.95"/>`;
-    for (let k = 1; k <= 3; k++) {
-      const t = k / 4;
-      const xk = OX + leg * t, yk = OY - leg * (1 - t);
-      g += `<line x1="${OX + 2}" y1="${OY - 2}" x2="${nf(xk)}" y2="${nf(yk)}" stroke="#8a6130" stroke-width="0.45" opacity="0.55"/>`;
+
+  /* --- (73) 필렛 비드 적층: 수직판 면을 타고 위로 올라가는 비드 마운드 --- */
+  /* 바깥 면 폭(수직판 면에서 바깥으로) — d 는 모서리 위로 올라간 높이(0~leg) */
+  function mpFilWidth(c, d) {
+    const L = c.leg;
+    const t = Math.max(0, Math.min(1, d / L));
+    if (mpContour === "convex") {
+      /* 볼록: 아래(수평판 쪽)가 넓고 위로 갈수록 조금씩 좁아진다 */
+      return L * Math.sqrt(Math.max(0, 1 - t * t));
     }
-    g += `<text x="14" y="16" font-size="4.4" fill="#6b8399">모재</text>`;
-    g += `<text x="136" y="12" text-anchor="end" font-size="4.2" fill="#56708a">T조인트 필렛</text>`;
-    g += `<text x="72" y="81" text-anchor="middle" font-size="5" fill="#ffd88a">필렛 ${mpContourTxt()} · ${n}P</text>`;
+    if (mpContour === "concave") {
+      return Math.max(0, (L - d) - L * 0.07 * Math.sin(Math.PI * t));
+    }
+    return Math.max(0, L - d);
+  }
+  /* 줄 배분: 한 줄에 1비드씩 쌓고, 패스가 많으면 아래층에 비드를 더 얹는다 */
+  function mpFilPlan(c, cnt) {
+    const L = c.leg;
+    const maxRows = Math.max(1, Math.min(8, Math.round(L / 8.5)));
+    const R = Math.max(1, Math.min(cnt, maxRows));
+    const p = L / R;
+    const widths = [];
+    /* 줄 폭: 아래(수평판 쪽)가 넓고 위로 갈수록 조금씩 좁아진다 — 첫 줄은 다리 끝까지(leg), 나머지는 줄 가운데 높이에서 */
+    for (let r = 0; r < R; r++) widths.push(r === 0 ? mpFilWidth(c, 0) : Math.max(p * 1.4, mpFilWidth(c, p * (r + 0.5))));
+    const counts = new Array(R).fill(1);
+    let remain = cnt - R;
+    const colCap = Math.max(4, Math.ceil(cnt / R));
+    let guard = 0;
+    while (remain > 0 && guard++ < 200) {
+      let best = -1, bv = -1;
+      for (let r = 0; r < R; r++) {
+        if (counts[r] >= colCap) continue;
+        const v = (widths[r] / (counts[r] + 1)) * (1 - 0.12 * r / Math.max(1, R));
+        if (v > bv) { bv = v; best = r; }
+      }
+      if (best < 0) break;
+      counts[best]++;
+      remain--;
+    }
+    const seq = [];
+    for (let r = 0; r < R; r++) {
+      const bw = widths[r] / counts[r];
+      for (let j = 0; j < counts[r]; j++) {
+        seq.push({ r: r, j: j, bw: bw, yc: c.y - (r + 0.5) * p });
+      }
+    }
+    return { R: R, p: p, h: p * 1.14, widths: widths, counts: counts, seq: seq };
+  }
+  /* 용착 단면 실루엣: 모서리 → 수평판 발끝 → 바깥 면 곡선 → 수직판 발끝 → 모서리 */
+  function mpFilSilhouette(c) {
+    const pts = [[c.x, c.y]];
+    const N = 24;
+    for (let i = 0; i <= N; i++) {
+      const d = c.leg * i / N;
+      pts.push([c.x + c.dir * mpFilWidth(c, d), c.y - d]);
+    }
+    pts.push([c.x, c.y - c.leg]);
+    return pts;
+  }
+  /* 비드를 자를 실루엣 클립 — 판 쪽은 정확히, 바깥·위로는 비드 융기만큼 조금 여유 */
+  function mpFilClipPoly(c) {
+    const pts = [[c.x, c.y]];
+    const N = 24;
+    for (let i = 0; i <= N; i++) {
+      const d = c.leg * i / N;
+      const m = 1.2 * Math.min(1, d / (c.leg * 0.25));
+      pts.push([c.x + c.dir * (mpFilWidth(c, d) + m), c.y - d]);
+    }
+    pts.push([c.x + c.dir * 1.2, c.y - c.leg - 1.6]);
+    pts.push([c.x, c.y - c.leg - 1.6]);
+    return pts;
+  }
+  /* 완료된 만큼의 용착 영역 — 아래층 전부 + 지금 줄의 앞 비드들 */
+  function mpFilRegionPoly(c, dFull, dBot, xb) {
+    if (dFull <= 0 && !(xb > 0)) return null;
+    const pts = [[c.x, c.y]];
+    if (dFull > 0) {
+      const N = 24;
+      for (let i = 0; i <= N; i++) {
+        const d = dFull * i / N;
+        pts.push([c.x + c.dir * mpFilWidth(c, d), c.y - d]);
+      }
+    } else {
+      pts.push([c.x + c.dir * xb, c.y]);
+    }
+    if (xb > 0) {
+      pts.push([c.x + c.dir * xb, c.y - dFull]);
+      pts.push([c.x + c.dir * xb, c.y - dBot]);
+      pts.push([c.x, c.y - dBot]);
+    } else {
+      pts.push([c.x, c.y - dFull]);
+    }
+    return pts;
+  }
+  /* 비드 윗 호 샘플 점 (위에서 잘라 낼 클립 윤곽) */
+  function mpBeadTopArcPts(x0, x1, yc, h) {
+    const w = Math.max(0.4, x1 - x0), cx = (x0 + x1) / 2;
+    const yb = yc + h * 0.44, top = yc - h * 0.52;
+    const out = [];
+    const cub = function (p0, p1, p2, p3, first) {
+      for (let i = first ? 1 : 0; i <= 10; i++) {
+        const t = i / 10, u = 1 - t;
+        out.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+                  u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]);
+      }
+    };
+    cub([x0, yb], [x0 + w * 0.02, yb - h * 0.52], [x0 + w * 0.19, top], [cx, top], false);
+    cub([cx, top], [x1 - w * 0.19, top], [x1 - w * 0.02, yb - h * 0.52], [x1, yb], true);
+    return out;
+  }
+  /* 호 점들에서 x 위치의 y 를 선형 보간 */
+  function mpArcYAtX(ap, x) {
+    if (!ap || ap.length < 2) return null;
+    for (let i = 1; i < ap.length; i++) {
+      const a = ap[i - 1], b = ap[i];
+      if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) {
+        const t = (x - a[0]) / (b[0] - a[0]);
+        return a[1] + (b[1] - a[1]) * t;
+      }
+    }
+    return null;
+  }
+  function mpFilSideDraw(c, plan, seqNums, cur, RUN, sfx, prog) {
+    const clipId = "mpfs" + sfx + (_mpClipSeq++);
+    let g = `<clipPath id="${clipId}"><path d="${mpPolyStr(mpFilClipPoly(c))}"/></clipPath>`;
+    const cnt = seqNums.length;
+    let doneCount = 0, curIdx = -1;
+    for (let k = 0; k < cnt; k++) {
+      if (seqNums[k] < cur) doneCount++;
+      else if (seqNums[k] === cur) curIdx = k;
+    }
+    /* 비드 기하 계산 */
+    const beads = [];
+    for (let k = 0; k < cnt; k++) {
+      const num = seqNums[k], b = plan.seq[k];
+      const xa = Math.min(c.x + c.dir * b.bw * b.j, c.x + c.dir * b.bw * (b.j + 1));
+      const xb2 = Math.max(c.x + c.dir * b.bw * b.j, c.x + c.dir * b.bw * (b.j + 1));
+      const ex = b.bw * 0.07;
+      const fs = Math.min(4.4, plan.p * 0.60, b.bw * 0.62);
+      beads.push({
+        num: num, b: b, xa: xa, xb: xb2, ex: ex, fs: fs,
+        shape: mpBeadShape(xa - ex, xb2 + ex, b.yc, plan.h),
+        arc: mpBeadTopArc(xa - ex, xb2 + ex, b.yc, plan.h),
+        tx: c.x + c.dir * b.bw * (b.j + 0.5), ty: b.yc + fs * 0.34
+      });
+    }
+    let fills = "", curPart = "", edges = "", nums = "", hits = "", fus = "";
+    /* 1) 완료된 용착부: 은회색 그라데이션 — 완료된 비드 마운드 모양대로 잘라 위쪽이 비드 윤곽을 따른다 */
+    if (doneCount > 0) {
+      const lr = plan.seq[doneCount - 1];
+      let dFull, dBot = 0, xb = 0;
+      if (lr.j === plan.counts[lr.r] - 1) {
+        dFull = (lr.r + 1) * plan.p;
+      } else {
+        dFull = lr.r * plan.p;
+        xb = lr.bw * (lr.j + 1);
+        dBot = (lr.r + 1) * plan.p;
+      }
+      const rp = mpFilRegionPoly(c, dFull, dBot, xb);
+      const dTopW = xb > 0 ? dBot : dFull;
+      if (rp) {
+        /* 완료된 비드마다 "윗 호 아래 ~ 그 줄 바닥" 조각을 이어 붙인 모양으로 자른다 —
+           위 경계는 비드 윗 호 그대로, 비드 사이·줄 사이는 빈틈없이 이어진다 */
+        const cidF = "mpfc" + sfx + (_mpClipSeq++);
+        let cps = "";
+        for (let k = 0; k < doneCount; k++) {
+          const bd = beads[k], bb = bd.b;
+          const ap = mpBeadTopArcPts(bd.xa - bd.ex, bd.xb + bd.ex, bb.yc, plan.h);
+          const yBot = c.y - (bb.r - 0.55) * plan.p;
+          const cap = [[bd.xa - bd.ex, yBot]].concat(ap).concat([[bd.xb + bd.ex, yBot]]);
+          cps += `<path d="${mpPolyStr(cap)}"/>`;
+        }
+        fills += `<clipPath id="${cidF}">${cps}</clipPath>`;
+        fills += `<path d="${mpPolyStr(rp)}" fill="url(#${_mpPat}w)" clip-path="url(#${cidF})"/>`;
+      }
+      /* 맨 윗줄에서 수직판에 붙은 비드 — 수직판 융합선 높이를 여기서 잰다 */
+      const tr = lr.r, mTop = lr.j + 1;
+      const bdIn = beads[doneCount - mTop];
+      const apIn = mpBeadTopArcPts(bdIn.xa - bdIn.ex, bdIn.xb + bdIn.ex, bdIn.b.yc, plan.h);
+      const yAtPlate = mpArcYAtX(apIn, c.x);
+      const dPlateTop = yAtPlate !== null ? Math.max(0, c.y - yAtPlate) : dFull;
+      /* 판 표면 융합선: 수평판 위 → (바깥 윤곽) → 수직판 면 */
+      const xToe = dFull > 0 ? c.leg : xb;
+      fus += `<path d="M${nf(c.x)},${nf(c.y)} L${nf(c.x + c.dir * xToe)},${nf(c.y)}" fill="none" stroke="${MPH.fuse}" stroke-width="0.8" stroke-linecap="round"/>`;
+      fus += `<path d="M${nf(c.x)},${nf(c.y)} L${nf(c.x)},${nf(c.y - dPlateTop)}" fill="none" stroke="${MPH.fuse}" stroke-width="0.8" stroke-linecap="round"/>`;
+    }
+    /* 2) 비드 하나하나 — 완료/현재/남음 */
+    for (let k = 0; k < cnt; k++) {
+      const bd = beads[k], b = bd.b, num = bd.num;
+      const pending = num > cur, isCur = num === cur;
+      if (RUN && pending) continue;
+      if (isCur) {
+        if (RUN && prog < 1) {
+          const cid = "mpfp" + sfx + (_mpClipSeq++);
+          const start = c.x + c.dir * b.bw * b.j;
+          const wp = b.bw * Math.max(0.04, prog);
+          const xw = wp + bd.ex;
+          const rx0 = c.dir > 0 ? start - bd.ex : start - wp;
+          curPart += `<clipPath id="${cid}"><rect x="${nf(rx0)}" y="${nf(b.yc - plan.p * 1.2)}" width="${nf(xw)}" height="${nf(plan.p * 2.4)}"/></clipPath>`;
+          curPart += `<path d="${bd.shape}" fill="url(#${_mpPat}c)" clip-path="url(#${cid})"/>`;
+        } else {
+          curPart += `<path d="${bd.shape}" fill="url(#${_mpPat}c)"/>`;
+        }
+        edges += `<path d="${bd.arc}" fill="none" stroke="${MPH.curEdge}" stroke-width="0.7" stroke-linecap="round"/>`;
+        if (bd.fs >= 1.9) nums += `<text x="${nf(bd.tx)}" y="${nf(bd.ty)}" text-anchor="middle" font-size="${nf(bd.fs)}" fill="${MPH.curInk}" style="pointer-events:none">${num}</text>`;
+      } else if (pending) {
+        edges += `<path d="${bd.arc}" fill="none" stroke="${MPH.ghostEdge}" stroke-width="0.5" stroke-linecap="round"/>`;
+        if (bd.fs >= 1.9) nums += `<text x="${nf(bd.tx)}" y="${nf(bd.ty)}" text-anchor="middle" font-size="${nf(bd.fs)}" fill="${MPH.inkGhost}" style="pointer-events:none">${num}</text>`;
+      } else {
+        edges += `<path d="${bd.arc}" fill="none" stroke="${MPH.beadEdge}" stroke-width="0.5" stroke-linecap="round"/>`;
+        if (bd.fs >= 1.9) nums += `<text x="${nf(bd.tx)}" y="${nf(bd.ty)}" text-anchor="middle" font-size="${nf(bd.fs)}" fill="${MPH.ink}" style="pointer-events:none">${num}</text>`;
+      }
+      hits += `<g class="mp-bead" data-pass="${num}"><path d="${mpPolyStr([[bd.xa, b.yc - plan.p / 2], [bd.xb, b.yc - plan.p / 2], [bd.xb, b.yc + plan.p / 2], [bd.xa, b.yc + plan.p / 2]])}" fill="transparent"/></g>`;
+    }
+    g += `<g clip-path="url(#${clipId})">`
+      + fills + fus + curPart + edges + nums + hits + `</g>`;
+    return g;
+  }
+  /* 필렛 도해의 L(좌측)·R(우측) 안내 — 발끝 옆에 작게, 선택된 면은 밝게 */
+  function mpFilletSideLabels(side) {
+    const F = mpFilletFrame(), leg = mpFilletLeg();
+    const onL = side === "L" || side === "B";
+    const onR = side === "R" || side === "B";
+    const mk = function (s, on) {
+      const x = s === "R" ? F.OX + leg + 2.2 : F.VX - leg - 2.2;
+      const tx = on ? "#e8b23f" : "#40576b";
+      return `<text x="${nf(x)}" y="${nf(F.OY - 2.2)}" text-anchor="${s === "R" ? "start" : "end"}" font-size="4.2" fill="${tx}">${s}</text>`;
+    };
+    return mk("L", onL) + mk("R", onR);
+  }
+  /* 다리(leg) 치수선 — 판 아래에서 잰다(가는 선 + 끝 눈금) */
+  function mpFilletLegDim(side) {
+    const F = mpFilletFrame(), OY = F.OY, leg = mpFilletLeg();
+    const y = F.PB + 3.0;
+    let g = "";
+    const one = function (s) {
+      const x1 = s === "R" ? F.OX : F.VX;
+      const x2 = s === "R" ? F.OX + leg : F.VX - leg;
+      g += `<line x1="${nf(x1)}" y1="${nf(OY + 0.6)}" x2="${nf(x1)}" y2="${nf(y + 1.4)}" stroke="${MPH.dim}" stroke-width="0.4"/>`;
+      g += `<line x1="${nf(x2)}" y1="${nf(OY + 0.6)}" x2="${nf(x2)}" y2="${nf(y + 1.4)}" stroke="${MPH.dim}" stroke-width="0.4"/>`;
+      g += `<line x1="${nf(x1)}" y1="${nf(y)}" x2="${nf(x2)}" y2="${nf(y)}" stroke="${MPH.dim}" stroke-width="0.5"/>`;
+      g += `<line x1="${nf(x1 - 0.9)}" y1="${nf(y + 1.5)}" x2="${nf(x1 + 0.9)}" y2="${nf(y - 1.5)}" stroke="${MPH.dim}" stroke-width="0.7"/>`;
+      g += `<line x1="${nf(x2 - 0.9)}" y1="${nf(y + 1.5)}" x2="${nf(x2 + 0.9)}" y2="${nf(y - 1.5)}" stroke="${MPH.dim}" stroke-width="0.7"/>`;
+      g += `<text x="${nf((x1 + x2) / 2)}" y="${nf(y - 1.6)}" text-anchor="middle" font-size="3.2" fill="${MPH.dimTx}" style="font-weight:700">${mpFmtNum(mpLeg)}</text>`;
+    };
+    if (side === "L" || side === "B") one("L");
+    if (side === "R" || side === "B") one("R");
+    return g;
+  }
+  function mpFilletMetal() {
+    const F = mpFilletFrame(), OY = F.OY;
+    const base = [[F.L, OY], [F.R, OY], [F.R, F.PB], [F.L, F.PB]];
+    const shaft = [[F.VX, OY], [F.VX, F.TOP], [F.OX, F.TOP], [F.OX, OY]];
+    return mpPlate(base) + mpPlate(shaft);
+  }
+  function mpFilletCtx(s, cnt) {
+    const F = mpFilletFrame();
+    return { s: s, cnt: cnt, x: s === "R" ? F.OX : F.VX, y: F.OY, dir: s === "R" ? 1 : -1, leg: mpFilletLeg() };
+  }
+  function mpBuildFillet(n, cur, RUN, sfx) {
+    const F = mpFilletFrame();
+    const side = mpFilletSide;
+    const prog = RUN ? Math.max(0.05, Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 1;
+    let g = mpFilletMetal();
+    let curPos = null;
+    mpFilletSides(n, side).forEach(function (sd) {
+      const c = mpFilletCtx(sd.s, sd.cnt);
+      /* 양쪽(L+R)일 때만 교대 번호(홀수 R·짝수 L), 한쪽만이면 1부터 차례대로 */
+      const numOf = (side === "B")
+        ? function (k) { return sd.s === "R" ? 2 * k - 1 : 2 * k; }
+        : function (k) { return k; };
+      const plan = mpFilPlan(c, sd.cnt);
+      const seqNums = [];
+      for (let k = 1; k <= sd.cnt; k++) seqNums.push(numOf(k));
+      g += mpFilSideDraw(c, plan, seqNums, cur, RUN, sfx, prog);
+      for (let k = 1; k <= sd.cnt; k++) {
+        if (seqNums[k - 1] === cur) {
+          const b = plan.seq[k - 1];
+          curPos = { x: c.x + c.dir * b.bw * (b.j + 0.5), y: b.yc, s: sd.s, k: k };
+        }
+      }
+    });
+    /* 토치 각도 표시 — 지금 비드 위에서 수직판 쪽으로 기운 가는 선 */
+    if (curPos) {
+      const dir = curPos.s === "L" ? -1 : 1;
+      const curAng = Math.max(15, Math.min(75, 66 - (curPos.k - 1) * 6 + (Number(state.shiftR) || 0) * 0.1));
+      const radT = curAng * Math.PI / 180;
+      const x0t = curPos.x + dir * 4 * Math.cos(radT), y0t = curPos.y - 4 * Math.sin(radT);
+      g += `<line x1="${nf(x0t)}" y1="${nf(y0t)}" x2="${nf(x0t + dir * 13 * Math.cos(radT))}" y2="${nf(y0t - 13 * Math.sin(radT))}" stroke="#7fb2d6" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>`;
+    }
+    g += mpFilletSideLabels(side);
+    g += mpFilletLegDim(side);
+    const pct = RUN ? Math.round(100 * prog) : 0;
+    const sym = mpFilletSideSym(side);
+    const curAng2 = Math.max(15, Math.min(75, 66 - ((curPos ? curPos.k : 1) - 1) * 6 + (Number(state.shiftR) || 0) * 0.1));
+    if (!RUN && typeof mpWaiting !== "undefined" && mpWaiting) {
+      g += `<text x="58" y="83" text-anchor="middle" font-size="4.4" fill="#f3b52b">다음 패스 대기 · P${pad(cur, 2)} · START</text>`;
+    } else {
+      g += RUN
+        ? `<text x="58" y="83" text-anchor="middle" font-size="4.4" fill="#f3b52b">필렛 ${sym} 용접 중 · P${pad(cur, 2)} · ${curAng2.toFixed(0)}° · ${pct}%</text>`
+        : `<text x="58" y="83" text-anchor="middle" font-size="4.4" fill="${MPH.dimTx}">필렛 ${sym} · P${pad(cur, 2)} / ${n}P · ${curAng2.toFixed(0)}°</text>`;
+    }
+    return g;
+  }
+  function mpFilletDone(n, sfx) {
+    const F = mpFilletFrame();
+    const side = mpFilletSide;
+    let g = mpFilletMetal();
+    mpFilletSides(n, side).forEach(function (sd) {
+      const c = mpFilletCtx(sd.s, sd.cnt);
+      const plan = mpFilPlan(c, sd.cnt);
+      const clipId = "mpfd" + sfx + (_mpClipSeq++);
+      g += `<clipPath id="${clipId}"><path d="${mpPolyStr(mpFilClipPoly(c))}"/></clipPath>`;
+      g += `<g clip-path="url(#${clipId})">`;
+      g += `<path d="${mpPolyStr(mpFilSilhouette(c))}" fill="url(#${_mpPat}w)" stroke="${MPH.weldSt}" stroke-width="1.1" stroke-linejoin="round"/>`;
+      for (let k = 0; k < plan.seq.length; k++) {
+        const b = plan.seq[k];
+        const xa = Math.min(c.x + c.dir * b.bw * b.j, c.x + c.dir * b.bw * (b.j + 1));
+        const xb2 = Math.max(c.x + c.dir * b.bw * b.j, c.x + c.dir * b.bw * (b.j + 1));
+        const ex = b.bw * 0.07;
+        g += `<path d="${mpBeadTopArc(xa - ex, xb2 + ex, b.yc, plan.h)}" fill="none" stroke="${MPH.layer}" stroke-width="0.4" opacity="0.45"/>`;
+      }
+      g += `</g>`;
+    });
+    g += mpFilletSideLabels(side);
+    g += mpFilletLegDim(side);
+    g += `<text x="70" y="83" text-anchor="middle" font-size="4.4" fill="${MPH.dimTx}">필렛 ${mpFilletSideSym(side)} ${mpContourTxt()} · ${n}P</text>`;
     return g;
   }
 
   /* ---- 겹치기(Lap) 다층 패스 ---- */
-  function mpBuildLap(n, cur, RUN) {
-    const S = 52, B = 78, R = 80, LEG = 30, TOP = 18;
-    const low = `<path d="M6,${S} L134,${S} L134,${B} L6,${B} Z" fill="${MPH.metal}" stroke="${MPH.metalSt}" stroke-width="0.9"/>`;
-    const up = `<path d="M6,${TOP} L${R},${TOP} L${R},${S} L6,${S} Z" fill="${MPH.metal}" stroke="${MPH.metalSt}" stroke-width="0.9"/>`;
-    const cav = [[R, S - LEG], [R + LEG, S], [R, S]];
-    let g = low + up + mpCavity(cav);
-    const layers = [];
-    let rem = n, L = 1;
-    while (rem > 0) { const c = Math.min(rem, L); layers.push(c); rem -= c; L++; }
-    const step = Math.min(11, (LEG - 1.5) / Math.max(0.8, layers.length - 0.5));
-    const prog = RUN ? Math.max(0.07, Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 1;
-    let no = 1;
-    layers.forEach(function (cnt, li) {
-      for (let i = 0; i < cnt; i++) {
-        const px = R + (li - i + 0.5) * step + step * 0.16;
-        const py = S - (i + 0.5) * step - step * 0.16;
-        const isCur = no === cur, isDone = no < cur;
-        if (!(RUN && no > cur)) {
-          const fill = isCur ? MPH.cur : (isDone ? MPH.done : MPH.wait);
-          const stroke = isCur ? MPH.curSt : (isDone ? MPH.doneSt : MPH.waitSt);
-          const txt = isCur ? "#160f00" : (isDone ? "#fff0d0" : "#7e93aa");
-          const op = (isCur && RUN) ? prog.toFixed(2) : "1";
-          const w = step * 1.02, t = step * 0.68;
-          g += `<g class="mp-bead" data-pass="${no}" fill-opacity="${op}">`;
-          g += `<g transform="translate(${nf(px)},${nf(py)}) rotate(-45)">`;
-          g += `<path d="M${nf(-w / 2)},0 Q0,${nf(-t)} ${nf(w / 2)},0 Q0,${nf(t * 0.62)} ${nf(-w / 2)},0 Z" fill="${fill}" stroke="${stroke}" stroke-width="${isCur ? 1.05 : 0.5}" stroke-linejoin="round"/>`;
-          g += `</g>`;
-          const fdig = String(no).length;
-          const fs = Math.min(6.2, Math.max(2.6, step * (fdig > 1 ? 0.34 : 0.56)));
-          if (step >= 4.6) g += `<text x="${nf(px)}" y="${nf(py + fs * 0.36)}" text-anchor="middle" font-size="${nf(fs)}" fill="${txt}" style="pointer-events:none">${no}</text>`;
-          g += `</g>`;
-        }
-        no++;
-      }
-    });
-    g += `<text x="12" y="${TOP - 5}" font-size="4.4" fill="#6b8399">모재</text>`;
-    g += `<text x="136" y="${TOP - 5}" text-anchor="end" font-size="4.2" fill="#56708a">Lap 조인트</text>`;
-    const pct = RUN ? Math.round(100 * Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 0;
-    g += RUN
-      ? `<text x="70" y="81" text-anchor="middle" font-size="5" fill="#f0b429">겹치기 용접 중 · P${pad(cur, 2)} · ${pct}%</text>`
-      : `<text x="70" y="81" text-anchor="middle" font-size="5" fill="#7fd0ff">겹치기 ${layers.length}층 · P${pad(cur, 2)} / ${n}P</text>`;
+  function mpLapFrame() {
+    return { S: 44, B: 62, R: 74, LEG: 32, TOP: 8, L: 10, RR: 118 };
+  }
+  function mpLapCtx(n) {
+    const L = mpLapFrame();
+    return { s: "R", cnt: n, x: L.R, y: L.S, dir: 1, leg: L.LEG };
+  }
+  function mpLapMetal() {
+    const L = mpLapFrame();
+    const low = [[L.L, L.S], [L.RR, L.S], [L.RR, L.B], [L.L, L.B]];
+    const up = [[L.L, L.TOP], [L.R, L.TOP], [L.R, L.S], [L.L, L.S]];
+    return mpPlate(low) + mpPlate(up);
+  }
+  function mpBuildLap(n, cur, RUN, sfx) {
+    const L = mpLapFrame();
+    const probe = RUN ? Math.max(0.05, Math.min(1, (Number(state.curDist) || 0) / (Number(state.distanceMax) || 1))) : 1;
+    const c = mpLapCtx(n);
+    let g = mpLapMetal();
+    g += mpFilletStack(c, n, cur, RUN, sfx, probe, function (k) { return k; });
+    g += `<text x="${nf(L.R + L.LEG + 2)}" y="${nf(L.S - 2)}" text-anchor="start" font-size="3.6" fill="${MPH.dimTx}">겹치기</text>`;
+    const pct = RUN ? Math.round(100 * probe) : 0;
+    if (!RUN && typeof mpWaiting !== "undefined" && mpWaiting) {
+      g += `<text x="62" y="80" text-anchor="middle" font-size="4.2" fill="#f3b52b">다음 패스 대기 · P${pad(cur, 2)} · START</text>`;
+    } else {
+      g += RUN
+        ? `<text x="62" y="80" text-anchor="middle" font-size="4.2" fill="#f3b52b">겹치기 용접 중 · P${pad(cur, 2)} · ${pct}%</text>`
+        : `<text x="62" y="80" text-anchor="middle" font-size="4.2" fill="${MPH.dimTx}">겹치기 · P${pad(cur, 2)} / ${n}P</text>`;
+    }
     return g;
   }
   function mpLapDone(n) {
-    const S = 52, B = 78, R = 80, LEG = 30, TOP = 18;
-    const midX = R + LEG * 0.5, midY = S - LEG * 0.5;
-    const ctrl = mpContour === "convex" ? [midX + 5.6, midY - 5.6] : (mpContour === "concave" ? [midX - 5.0, midY + 5.0] : [midX, midY]);
-    let g = `<path d="M6,${S} L134,${S} L134,${B} L6,${B} Z" fill="${MPH.metal}" stroke="${MPH.metalSt}" stroke-width="0.9"/>`;
-    g += `<path d="M6,${TOP} L${R},${TOP} L${R},${S} L6,${S} Z" fill="${MPH.metal}" stroke="${MPH.metalSt}" stroke-width="0.9"/>`;
-    g += `<path d="M${R},${S - LEG} Q${ctrl[0].toFixed(1)},${ctrl[1].toFixed(1)} ${R + LEG},${S} L${R},${S} Z" fill="${MPH.weld}" stroke="${MPH.weldSt}" stroke-width="0.95"/>`;
-    for (let k = 1; k <= 2; k++) {
-      const t = k / 3;
-      g += `<line x1="${R + 1.5}" y1="${S - 1.5}" x2="${nf(R + LEG * t)}" y2="${nf(S - LEG * (1 - t))}" stroke="#8a6130" stroke-width="0.45" opacity="0.55"/>`;
-    }
-    g += `<text x="12" y="${TOP - 5}" font-size="4.4" fill="#6b8399">모재</text>`;
-    g += `<text x="136" y="${TOP - 5}" text-anchor="end" font-size="4.2" fill="#56708a">Lap 조인트</text>`;
-    g += `<text x="70" y="81" text-anchor="middle" font-size="5" fill="#ffd88a">겹치기 ${mpContourTxt()} · ${n}P</text>`;
+    const L = mpLapFrame();
+    const c = mpLapCtx(n);
+    let g = mpLapMetal();
+    g += `<path d="${mpFilletBand(c, 0, 1)}" fill="${MPH.weld}" stroke="${MPH.weldSt}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    g += `<text x="${nf(L.R + L.LEG + 2)}" y="${nf(L.S - 2)}" text-anchor="start" font-size="3.6" fill="${MPH.dimTx}">겹치기</text>`;
+    g += `<text x="70" y="80" text-anchor="middle" font-size="4.2" fill="${MPH.dimTx}">겹치기 ${mpContourTxt()} · ${n}P</text>`;
     return g;
   }
 
@@ -4700,7 +6112,7 @@
     const svg = document.getElementById("mpPosSvg");
     const lbl = document.getElementById("mpPosLbl");
     if (lbl) {
-      const t = `${mpWeldPos} · ${mpPosLabel(mpWeldPos)}`;
+      const t = `${mpWeldPos} · ${jpT(mpPosLabel(mpWeldPos))}`;
       if (lbl.textContent !== t) lbl.textContent = t;
     }
     if (!svg) return;
@@ -4738,9 +6150,16 @@
       pg.querySelectorAll("button[data-pos]").forEach(function (b) {
         b.onclick = function (e) {
           e.stopPropagation();
-          if (mpWeldPos === b.dataset.pos) return;
-          mpWeldPos = b.dataset.pos;
+          const pos = b.dataset.pos, fam = mpPosFamily(pos);
+          if (mpWeldPos === pos && mpJoint === fam) return;
+          mpWeldPos = pos;
           saveKey("weldPos", mpWeldPos);
+          /* 자세(모델)에 맞는 도해로 자동 전환: G 계열 → V홈, F 계열 → 필렛 */
+          if (mpJoint !== fam) {
+            mpJoint = fam;
+            saveKey("jointType", mpJoint);
+            saveKey("mpType", mpJoint === "F" ? "fillet" : "vgroove");
+          }
           renderMultiPass();
         };
       });
@@ -4748,10 +6167,129 @@
     if (pg) pg.querySelectorAll("button[data-pos]").forEach(function (b) {
       b.classList.toggle("on", b.dataset.pos === mpWeldPos);
     });
+    /* 필렛 좌측(L)·양쪽(L+R)·우측(R) 선택 버튼 — 필렛일 때만 보인다 */
+    const sg = document.getElementById("mpSideGrid");
+    if (sg && !sg.dataset.built) {
+      sg.dataset.built = "1";
+      sg.innerHTML = MP_FILLET_SIDES.map(function (s) {
+        return `<button type="button" data-side="${s.id}" title="필렛 ${s.label}"><b>${s.sym}</b><small>${s.label}</small></button>`;
+      }).join("");
+      sg.querySelectorAll("button[data-side]").forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          if (mpFilletSide === b.dataset.side) return;
+          mpFilletSide = b.dataset.side;
+          saveKey("filletSide", mpFilletSide);
+          renderMultiPass();
+        };
+      });
+    }
+    if (sg) {
+      sg.classList.toggle("hidden", mpJoint !== "F");
+      sg.querySelectorAll("button[data-side]").forEach(function (b) {
+        const on = b.dataset.side === mpFilletSide;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+  }
+  /* ---- 계산 입력 칸·결과 요약 동기화 ---- */
+  const MP_CALC_CELLS = {
+    angle: ["cellAngle", "mpAngleIn"], gap: ["cellGap", "mpGapIn"], face: ["cellFace", "mpFaceIn"],
+    leg: ["cellLeg", "mpLegIn"], amp: ["cellAmp", "mpAmpIn"], volt: ["cellVolt", "mpVoltIn"], speed: ["cellSpeed", "mpSpeedIn"]
+  };
+  function mpCalcUI() {
+    const row = document.getElementById("mpCalcRow");
+    if (!row) return;
+    const vis = (MP_CALC_UI[mpJoint] || ["angle", "gap", "face"]).concat(["amp", "volt", "speed"]);
+    Object.keys(MP_CALC_CELLS).forEach(function (k) {
+      const el = document.getElementById(MP_CALC_CELLS[k][0]);
+      if (el) el.classList.toggle("hidden", vis.indexOf(k) < 0);
+    });
+    row.style.gridTemplateColumns = "repeat(" + (vis.length === 4 ? 4 : Math.max(1, Math.min(3, vis.length))) + ", 1fr)";
+    row.classList.toggle("four", vis.length === 4);
+    const setV = function (id, val) {
+      const inp = document.getElementById(id);
+      if (inp && document.activeElement !== inp && inp.value !== val) inp.value = val;
+    };
+    setV("mpAngleIn", mpFmtNum(mpAngle));
+    setV("mpGapIn", mpFmtNum(mpGap));
+    setV("mpFaceIn", mpFmtNum(mpFace));
+    setV("mpLegIn", mpFmtNum(mpLeg));
+    setV("mpAmpIn", mpFmtNum(mpAmp));
+    setV("mpVoltIn", mpFmtNum(mpVolt));
+    setV("mpSpeedIn", mpFmtNum(mpSpeed));
+
+    /* 결과 요약: 개방각(한쪽×2) · 전력(kW) · 입열(kJ/mm) */
+    const angSpan = document.getElementById("coAng");
+    if (angSpan) {
+      angSpan.classList.toggle("hidden", mpJoint === "F" || mpJoint === "LAP" || mpJoint === "SURF");
+      const tot = Math.round(mpAngle * 2);
+      angSpan.innerHTML = _jpOn() ? `開先角 <b>${tot}°</b> (片側 ${mpFmtNum(mpAngle)}°×2)` : `개방각 <b>${tot}°</b> (한쪽 ${mpFmtNum(mpAngle)}°×2)`;
+    }
+    const pwr = mpAmp * mpVolt / 1000;
+    const heat = mpAmp * mpVolt * 60 / (mpSpeed * 1000);
+    const pwrEl = document.getElementById("coPwr");
+    if (pwrEl) pwrEl.innerHTML = _jpOn() ? `電力 <b>${pwr.toFixed(2)} kW</b>` : `전력 <b>${pwr.toFixed(2)} kW</b>`;
+    const heatEl = document.getElementById("coHeat");
+    if (heatEl) heatEl.innerHTML = _jpOn() ? `入熱 <b>${heat.toFixed(2)} kJ/mm</b>` : `입열 <b>${heat.toFixed(2)} kJ/mm</b>`;
+    const out = document.getElementById("mpCalcOut");
+    if (out) out.classList.toggle("hidden", vis.length === 0);
+    /* 용접 중에는 전류·전압 칸을 적색으로(기존 색 규칙) */
+    const weldRed = isEffectiveWeldOn();
+    ["mpAmpIn", "mpVoltIn"].forEach(function (id) {
+      const inp = document.getElementById(id);
+      if (inp) inp.classList.toggle("welding-red", weldRed);
+    });
+  }
+  function bindMpCalcInputs() {
+    const defs = [
+      { id: "mpAmpIn", key: "calcAmp", slot: "amp" },
+      { id: "mpVoltIn", key: "calcVolt", slot: "volt" },
+      { id: "mpSpeedIn", key: "calcSpeed", slot: "speed" },
+      { id: "mpAngleIn", key: "calcAngle", slot: "angle" },
+      { id: "mpGapIn", key: "calcGap", slot: "gap" },
+      { id: "mpFaceIn", key: "calcFace", slot: "face" },
+      { id: "mpLegIn", key: "filletLeg", slot: "leg" }
+    ];
+    const getters = {
+      amp: function () { return mpAmp; }, volt: function () { return mpVolt; }, speed: function () { return mpSpeed; },
+      angle: function () { return mpAngle; }, gap: function () { return mpGap; }, face: function () { return mpFace; }, leg: function () { return mpLeg; }
+    };
+    const setters = {
+      amp: function (v) { mpAmp = v; }, volt: function (v) { mpVolt = v; }, speed: function (v) { mpSpeed = v; },
+      angle: function (v) { mpAngle = v; }, gap: function (v) { mpGap = v; }, face: function (v) { mpFace = v; }, leg: function (v) { mpLeg = v; }
+    };
+    defs.forEach(function (d) {
+      const inp = document.getElementById(d.id);
+      if (!inp) return;
+      const r = MP_CALC_RANGE[d.slot], def = MP_CALC_DEF[d.slot];
+      const apply = function (soft) {
+        const n = mpNum(inp.value, NaN, r[0], r[1]);
+        if (isFinite(n)) {
+          if (getters[d.slot]() !== n) {
+            setters[d.slot](n);
+            saveKey(d.key, n);
+            renderMultiPass();
+          }
+        } else if (!soft) {
+          /* 숫자가 아니거나 범위를 벗어나면 기본값으로 되돌린다 */
+          setters[d.slot](def);
+          saveKey(d.key, def);
+          inp.value = mpFmtNum(def);
+          renderMultiPass();
+        }
+      };
+      inp.addEventListener("input", function () { apply(true); });
+      inp.addEventListener("change", function () { apply(false); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === "Go") { e.preventDefault(); inp.blur(); }
+      });
+    });
   }
   function mpSyncProxyButtons() {
     const txts = {
-      mpAutoBtn: function () { return mpAuto ? "자동 ON" : "자동 OFF"; },
+
       mpViewBtn: function () { return mpView === "done" ? "완성" : "층"; },
       mpContourBtn: function () { return mpContour === "convex" ? "볼록" : (mpContour === "concave" ? "오목" : "평면"); },
       mpTotalUp: function () { return "패스 ▲"; },
@@ -4768,6 +6306,37 @@
     });
   }
 
+  /* 한 화면(단면 도해) 전체를 만든다. sfx 는 클립 id 접미사 */
+  function mpScene(n, cur, RUN, sfx) {
+    _mpPat = "mph" + sfx;
+    const head = mpDefs();
+    if (mpJoint === "F") {
+      const g = mpView === "done" ? mpFilletDone(n, sfx) : mpBuildFillet(n, cur, RUN, sfx);
+      return head + g;
+    }
+    if (mpJoint === "LAP") {
+      return head + (mpView === "done" ? mpLapDone(n, sfx) : mpBuildLap(n, cur, RUN, sfx));
+    }
+    const fn = MP_GROOVE[mpJoint] || MP_GROOVE.V;
+    const geo = fn(n);
+    let g = geo.plates.map(mpPlate).join("");
+    /* 열영향부(HAZ): 홈 벽을 따라 아주 옅은 띠 */
+    g += geo.cavities.map(function (c) {
+      return `<path d="${mpPolyStr(c)}" fill="none" stroke="${MPH.haz}" stroke-opacity="0.10" stroke-width="5.5" stroke-linejoin="round"/>`;
+    }).join("");
+    g += geo.cavities.map(mpCavity).join("");
+    g += mpGrooveAnnot(geo);
+    if (mpView === "done") {
+      g += mpGrooveDone(geo, n, sfx);
+      g += `<text x="70" y="80" text-anchor="middle" font-size="4.2" fill="${MPH.dimTx}">${geo.label} ${mpContourTxt()} · ${n}P</text>`;
+    } else {
+      g += geo.v2 ? mpVWeld(geo, n, cur, RUN, sfx) : mpDrawBeams(geo.beams, cur, RUN, sfx);
+      g += mpGrooveFoot(geo, n, cur, RUN);
+    }
+    g += `<text x="13" y="80" font-size="3.8" fill="${MPH.dim}">모재</text>`;
+    if (geo.note) g += `<text x="127" y="80" text-anchor="end" font-size="3.8" fill="${MPH.dim}">${geo.note}</text>`;
+    return head + g;
+  }
   function renderMultiPass() {
     const svg = document.getElementById("mpSvg");
     const pill = document.getElementById("val-mpTotal");
@@ -4776,8 +6345,7 @@
     const cur = Math.max(1, Math.min(n, Number(state.passNo) || 1));
     if (pill && pill.textContent !== `${cur} / ${n}`) pill.textContent = `${cur} / ${n}`;
     const RUN = !!state.running;
-    const autoBtn = document.getElementById("mpAutoBtn");
-    if (autoBtn) autoBtn.classList.toggle("on", !!mpAuto);
+    mpBindModeUI();
     const viewBtn = document.getElementById("mpViewBtn");
     if (viewBtn) {
       const done = mpView === "done";
@@ -4792,30 +6360,24 @@
     mpSyncSelectors();
     mpSyncProxyButtons();
     mpRenderPos();
+    mpCalcUI();
     const jtag = document.getElementById("lcdmmJoint");
     if (jtag) {
-      const t = mpJointLabel(mpJoint);
+      const t = mpJoint === "F" ? `${jpT(mpJointLabel(mpJoint))} ${mpFilletSideSym(mpFilletSide)}` : jpT(mpJointLabel(mpJoint));
       if (jtag.textContent !== t) jtag.textContent = t;
     }
 
-    let g = "";
-    if (mpJoint === "F") {
-      g = mpView === "done" ? mpFilletDone(n) : mpBuildFillet(n, cur, RUN);
-    } else if (mpJoint === "LAP") {
-      g = mpView === "done" ? mpLapDone(n) : mpBuildLap(n, cur, RUN);
-    } else {
-      const fn = MP_GROOVE[mpJoint] || MP_GROOVE.V;
-      const geo = fn(n);
-      g = geo.plates.map(mpPlate).join("") + geo.cavities.map(mpCavity).join("");
-      if (mpView === "done") {
-        g += mpGrooveDone(geo, n);
-      } else {
-        g += mpDrawBeams(geo.beams, cur, RUN);
-        g += mpGrooveFoot(geo, n, cur, RUN);
-      }
-      if (geo.note) g += `<text x="136" y="${geo.lblY}" text-anchor="end" font-size="4.2" fill="#56708a">${geo.note}</text>`;
-    }
-    svg.innerHTML = g;
+    /* 작은 도해(mpSvg)와 확대 도해(mpSvgBig)를 각자의 클립 id로 따로 그린다 */
+    _mpClipSeq = 0;
+    const gSrc = mpScene(n, cur, RUN, "a");
+    _mpClipSeq = 0;
+    const gBig = mpScene(n, cur, RUN, "b");
+    svg.innerHTML = gSrc;
+    const bigSvg = document.getElementById("mpSvgBig");
+    if (bigSvg) bigSvg.innerHTML = gBig;
+    const vbStr = mpJoint === "F" ? "4 1.5 132 82.5" : (mpJoint === "V" ? "0 -5 140 89" : "0 0 140 84");
+    svg.setAttribute("viewBox", vbStr);
+    if (bigSvg) bigSvg.setAttribute("viewBox", vbStr);
     svg.querySelectorAll(".mp-bead").forEach(function (el) {
       el.addEventListener("click", function (ev) {
         ev.stopPropagation();
@@ -4837,13 +6399,6 @@
     };
     if (up) up.onclick = function (e) { e.stopPropagation(); set(mpTotal + 1); };
     if (dn) dn.onclick = function (e) { e.stopPropagation(); set(mpTotal - 1); };
-    const ab = document.getElementById("mpAutoBtn");
-    if (ab) ab.onclick = function (e) {
-      e.stopPropagation();
-      mpAuto = !mpAuto;
-      saveKey("mpAuto", mpAuto);
-      renderMultiPass();
-    };
     const cb = document.getElementById("mpContourBtn");
     if (cb) cb.onclick = function (e) {
       e.stopPropagation();
@@ -4863,18 +6418,45 @@
       saveKey("mpView", mpView);
       renderMultiPass();
     };
+    bindMpCalcInputs();
     renderMultiPass();
   })();
 
+  /* 위빙 1회 주기(초) = (2 × 위빙폭 / 위빙속도) + 좌·우 드웰, 분당 개수·피치 */
+  function weaveCycleSec() {
+    const w = Math.max(0.1, Number(state.weaveWidth) || 0);
+    const v = Math.max(1, Number(state.weaveSpeed) || 1);
+    const dwell = (Number(state.dwellL) || 0) + (Number(state.dwellR) || 0);
+    return (2 * w / v) * 60 + dwell;
+  }
+  function weavePerMin() {
+    const c = weaveCycleSec();
+    return c > 0 ? Math.round(60 / c) : 0;
+  }
+  function weavePitchMm() {
+    const n = weavePerMin();
+    const sp = Number(state.travelSpeed) || 0;
+    if (!n || !sp) return null;
+    return sp / n;
+  }
+  function renderWeaveCalc() {
+    const el = document.getElementById("val-weaveCalc");
+    if (!el) return;
+    const L = I18N[curLang] || I18N.ko;
+    const n = weavePerMin();
+    const p = weavePitchMm();
+    el.textContent = `→ ${n}${L.wpm} · ${L.pitch} ${p === null ? "—" : p.toFixed(1) + "mm"}`;
+  }
   function renderMain() {
     const isMain = state.tab === "main";
     const wifiCh = rsChannel === "WIFI";
     const tabTagMap = { main: "PASS", rs232: wifiCh ? "WI-FI" : "RS-232", graph: "GRAPH", camera: "VISION", setting: "SETTING" };
     const tabValMap = { main: `NO. ${pad(state.passNo, 2)}`, rs232: wifiCh ? `TCP ${WIFI_CFG.port}` : "H600S UART", graph: "LIVE WAVE", camera: "CAM + LASER", setting: "Parameter" };
-    const batValMap = { main: "🔋 88%", rs232: wifiCh ? `${WIFI_CFG.rssi} dBm` : `${rsBaud} 8N1`, graph: "1Hz CSV", camera: "30 FPS", setting: "20 ITEMS" };
+    const batValMap = { main: "🔋 88%", rs232: wifiCh ? `${WIFI_CFG.rssi} dBm` : `${rsBaud} 8N1`, graph: "1Hz CSV", camera: "30 FPS", setting: "25 ITEMS" };
     document.getElementById("topPassTag").textContent = tabTagMap[state.tab] || "PASS";
     document.getElementById("topPassVal").textContent = tabValMap[state.tab] || `NO. ${pad(state.passNo, 2)}`;
-    document.getElementById("passStepRow").style.display = isMain ? "flex" : "none";
+    document.getElementById("passStepRow").style.display = "flex";
+    document.getElementById("passStepRow").style.visibility = isMain ? "" : "hidden";
     if (typeof renderMultiPass === "function") renderMultiPass();
     document.getElementById("topSubText").textContent = isMain ? "Ver 1.0" : "";
     const wifiTopBtn = document.getElementById("topWifiBtn");
@@ -4888,6 +6470,7 @@
     }
     document.getElementById("batLabel").textContent = batValMap[state.tab] || "🔋 88%";
 
+    renderWeaveCalc();
     const curDistNow = state.running
       ? Math.min(state.distanceMax, Math.round((state.travelSpeed / 60) * state.weldSec))
       : 0;
@@ -5016,19 +6599,43 @@
   function renderSettings() {
     const root = document.getElementById("lcdSetting");
     root.innerHTML = "";
+    const strip = document.createElement("div");
+    strip.className = "set-strip";
+    const _L = I18N[curLang] || I18N.ko;
+    strip.innerHTML = `<span>${_L.ctlLine} <b>${state.C01 === "WI-FI" ? "Wi-Fi" : state.C01}</b></span>`
+      + `<span>Z <b>${state.C04}</b></span>`
+      + `<span>Stick-Out <b>${state.C05}</b>${state.C05 === "ON" ? ` · ${_L.startA} <b>${stickOutStartA()}A</b>` : ""}</span>`
+      + `<span>${_L.dispLabel} <b>${state.W05}</b> (${state.W05 === "S6" ? _L.axisY : _L.axisR})</span>`
+      + `<span>${_L.weaveMax} <b>${weaveMaxSpeed()}</b>mm/min</span>`
+      + `<span class="lang-seg" id="langSeg">`
+      + LANGS.map(function (lg) { return `<button type="button" data-lang="${lg}" class="${lg === curLang ? "on" : ""}">${{ ko: "한", en: "EN", jp: "日", cn: "中" }[lg] || lg}</button>`; }).join("")
+      + `</span>`;
+    strip.querySelectorAll("button[data-lang]").forEach(function (b) {
+      b.onclick = function () { applyLang(b.dataset.lang); };
+    });
+    root.appendChild(strip);
     PARAM_META.forEach(row => {
       const rowEl = document.createElement("div");
       rowEl.className = "param-row";
       const catEl = document.createElement("div");
       catEl.className = `param-cat ${row.cls}`;
-      catEl.innerHTML = row.cat.replace(/\n/g, "<br>");
+      const catTxt = (_jpOn() && row.catJp) ? row.catJp : row.cat;
+      catEl.innerHTML = catTxt.replace(/\n/g, "<br>");
       rowEl.appendChild(catEl);
 
       row.items.forEach(it => {
         const cell = document.createElement("div");
         cell.className = "param-cell" + (state.selectedParam === it.id ? " active" : "");
-        const val = state[it.id];
-        const disp = typeof val === "number" && it.dec ? val.toFixed(it.dec) : val;
+        const val = paramDisplayVal(it);
+        let disp = typeof val === "number" && it.dec ? val.toFixed(it.dec) : val;
+        if (it.type === "sections") disp = (I18N[curLang] || I18N.ko).editTxt;
+        const calcHint = (it.type === "calc" && it.id === "Z02")
+          ? `<div class="p-hint">${Math.round(Number(state.setCurrent) || 0)}+${Math.round(Number(state.Z01) || 0)}</div>`
+          : (it.type === "sections" ? `<div class="p-hint">${sectionLevels().length}${(I18N[curLang] || I18N.ko).secN}</div>` : "")
+          + (it.id === "W05" ? `<div class="p-hint">${state.W05 === "S6" ? (I18N[curLang] || I18N.ko).axisY : (I18N[curLang] || I18N.ko).axisR}</div>` : "")
+          + (it.id === "W01" ? `<div class="p-hint">${(I18N[curLang] || I18N.ko).redHint}</div>` : "")
+          + (it.id === "W02" ? `<div class="p-hint">${(I18N[curLang] || I18N.ko).maxHint} ${weaveMaxSpeed()}</div>` : "")
+          + (it.id === "W03" ? `<div class="p-hint">${(I18N[curLang] || I18N.ko).stackHint}</div>` : "");
         const stepHtml = it.type === "num"
           ? `<div class="step-row">
                <button type="button" class="tri-btn xs" data-step-key="${it.id}" data-dir="1">▲</button>
@@ -5037,16 +6644,18 @@
           : "";
         cell.innerHTML = `
           <div class="p-code">${it.id}</div>
-          <div class="p-name">${it.name}</div>
+          <div class="p-name">${paramName(it)}</div>
           <div class="p-bottom">
             <div class="p-val">${disp}<span class="p-unit">${it.unit}</span></div>
-            ${stepHtml}
+            ${calcHint}${stepHtml}
           </div>
         `;
         cell.onclick = (e) => {
           if (e.target.closest("[data-step-key]")) return;
           state.selectedParam = it.id;
           saveKey("selectedParam", it.id);
+          if (it.type === "calc") { renderSettings(); return; }
+          if (it.type === "sections") { openSections(); return; }
           if (it.type === "toggle") {
             const idx = it.opts.indexOf(state[it.id]);
             state[it.id] = it.opts[(idx + 1) % it.opts.length];
@@ -5058,7 +6667,7 @@
           } else {
             renderSettings();
             openKeypad({
-              title: `${it.id} ${it.name}`,
+              title: `${it.id} ${paramName(it)}`,
               unit: it.unit,
               min: it.min,
               max: it.max,
@@ -5115,6 +6724,73 @@
   let kpTarget = null;
   let kpBuf = "";
   let kpFresh = true;
+
+  /* ---- C03 구간별 조절 모달 ---- */
+  function renderSections() {
+    const body = document.getElementById("secBody");
+    const cnt = document.getElementById("secCount");
+    if (!body) return;
+    const lv = sectionLevels();
+    if (cnt) cnt.textContent = `${lv.length} / 100 레벨`;
+    body.innerHTML = lv.map(function (r, i) {
+      return `<div class="sec-row"><b>${i + 1}</b>`
+        + `<button type="button" data-lv="${i}" data-f="a">${r.a}</button>`
+        + `<button type="button" data-lv="${i}" data-f="v">${r.v}</button>`
+        + `<button type="button" data-lv="${i}" data-f="s">${r.s}</button></div>`;
+    }).join("");
+    body.querySelectorAll("button[data-lv]").forEach(function (b) {
+      b.onclick = function () {
+        const i = Number(b.dataset.lv), f = b.dataset.f;
+        const nm = f === "a" ? "전류" : (f === "v" ? "전압" : "속도");
+        openKeypad({
+          title: `L${i + 1} ${nm} %`, unit: "%", min: 10, max: 150, dec: 0, val: lv[i][f],
+          onConfirm: function (v) {
+            lv[i][f] = v;
+            state.sectionLevels = lv;
+            saveKey("sectionLevels", lv);
+            renderSections();
+            renderSettings();
+          }
+        });
+      };
+    });
+  }
+  function openSections() {
+    renderSections();
+    document.getElementById("secBackdrop").classList.add("open");
+  }
+  function closeSections() {
+    document.getElementById("secBackdrop").classList.remove("open");
+  }
+  (function bindSections() {
+    const add = document.getElementById("secAdd");
+    const del = document.getElementById("secDel");
+    const cls = document.getElementById("secClose");
+    const bd = document.getElementById("secBackdrop");
+    if (add) add.onclick = function () {
+      const lv = sectionLevels();
+      if (lv.length >= 100) return;
+      const last = lv[lv.length - 1] || { a: 100, v: 100, s: 100 };
+      lv.push({ a: last.a, v: last.v, s: last.s });
+      state.sectionLevels = lv;
+      saveKey("sectionLevels", lv);
+      renderSections();
+      renderSettings();
+      const body = document.getElementById("secBody");
+      if (body) body.scrollTop = body.scrollHeight;
+    };
+    if (del) del.onclick = function () {
+      const lv = sectionLevels();
+      if (lv.length <= 1) return;
+      lv.pop();
+      state.sectionLevels = lv;
+      saveKey("sectionLevels", lv);
+      renderSections();
+      renderSettings();
+    };
+    if (cls) cls.onclick = closeSections;
+    if (bd) bd.onclick = function (e) { if (e.target.id === "secBackdrop") closeSections(); };
+  })();
 
   function openKeypad(cfg) {
     kpTarget = cfg;
@@ -5200,6 +6876,11 @@
     if (t === "graph") drawGraph();
     if (t === "camera") drawCamera();
     if (t === "multi" && typeof renderMultiPass === "function") renderMultiPass();
+    const _bl = document.getElementById("btnLang");
+    if (_bl) { _bl.style.display = ""; _bl.style.visibility = t === "setting" ? "" : "hidden"; }
+    /* 회사 표시(청송 KOWELD)는 메인 화면에만 */
+    const _bl2 = document.getElementById("brandLeft");
+    if (_bl2) { _bl2.style.visibility = t === "main" ? "" : "hidden"; }
   }
 
   document.getElementById("tabMainBtn").onclick = () => switchTab("main");
@@ -5680,10 +7361,13 @@
     const nextRun = !state.running;
     if (nextRun) {
       if (typeof _passDoneMark !== "undefined") _passDoneMark = null;
+      mpWaiting = false;
       state.curDist = 0;
       state.weldSec = 0;
       saveKey("curDist", 0);
       saveKey("weldSec", 0);
+    } else {
+      mpWaiting = false;
     }
     state.running = nextRun;
     saveKey("running", state.running);
@@ -5815,10 +7499,61 @@
       : 0;
     document.getElementById("gStatVal").textContent = `${graphData.length}건 / ${avgCurr}A`;
 
+    /* 용접 모드 3: 위빙 궤적 — 좌·우 끝에서 정지(점), 그 사이는 올라가는 가는 선.
+       가로 폭은 오른쪽에 표시되는 위빙 폭 값(mm)과 그대로 연동한다. */
+    if (Number(state.mode) === 3 && chVisible.weav) {
+      const cx = padL + pw / 2;
+      const mmSpan = 40;                                  /* 화면 가로 = 40mm */
+      const pxPerMm = (pw * 0.70) / mmSpan;
+      const halfPx = Math.max(5, (wwLive / 2) * pxPerMm);
+      const top = padT + 4, bot = padT + phMain - 4;
+      const cyc = 6, amp = (bot - top) / cyc;
+      gCtx.save();
+      /* 중심선 */
+      gCtx.strokeStyle = "rgba(139,92,246,0.35)";
+      gCtx.setLineDash([5, 4]);
+      gCtx.lineWidth = 1;
+      gCtx.beginPath(); gCtx.moveTo(cx, top); gCtx.lineTo(cx, bot); gCtx.stroke();
+      gCtx.setLineDash([]);
+      /* 궤적: 오른끝 정지점 → 왼끝 정지점 … */
+      for (let i = 0; i < cyc; i++) {
+        const yTop = top + amp * i, yBot = yTop + amp;
+        const rightFirst = i % 2 === 0;
+        const x1 = cx + (rightFirst ? halfPx : -halfPx);
+        const x2 = cx + (rightFirst ? -halfPx : halfPx);
+        gCtx.strokeStyle = "rgba(124,58,237,0.55)";
+        gCtx.lineWidth = 1.4;
+        gCtx.beginPath();
+        gCtx.moveTo(x1, yBot); gCtx.lineTo(x2, yTop);
+        gCtx.stroke();
+        /* 정지점(점) + 짧은 정지선 */
+        gCtx.strokeStyle = "rgba(124,58,237,0.85)";
+        gCtx.lineWidth = 2.4;
+        gCtx.beginPath(); gCtx.moveTo(x2 - 3, yTop); gCtx.lineTo(x2 + 3, yTop); gCtx.stroke();
+        gCtx.fillStyle = "#6d28d9";
+        gCtx.beginPath(); gCtx.arc(x2, yTop, 2.6, 0, Math.PI * 2); gCtx.fill();
+        gCtx.fillStyle = "rgba(109,40,217,0.55)";
+        gCtx.beginPath(); gCtx.arc(x1, yBot, 2.2, 0, Math.PI * 2); gCtx.fill();
+      }
+      /* 현재 위빙 위치 표시(모사) — 마지막 위빙 값 + 진행률 */
+      const li = graphData.length - 1;
+      const wv = li >= 0 ? Number(graphData[li].weav) || 0 : 0;
+      const prog = state.distanceMax > 0 ? Math.min(1, (Number(state.curDist) || 0) / state.distanceMax) : 0.5;
+      const mx = cx + Math.max(-1, Math.min(1, wv / Math.max(0.5, wwLive / 2))) * halfPx;
+      const my = bot - prog * (bot - top);
+      gCtx.fillStyle = "#f59e0b";
+      gCtx.beginPath(); gCtx.arc(mx, my, 4, 0, Math.PI * 2); gCtx.fill();
+      gCtx.strokeStyle = "#fff"; gCtx.lineWidth = 1.5; gCtx.stroke();
+      gCtx.fillStyle = "#6d28d9";
+      gCtx.font = "9px 'JetBrains Mono', monospace";
+      gCtx.fillText("WEAVE " + wwLive.toFixed(1) + jpT("mm · L/R 정지점"), cx - halfPx - 4, top - 3);
+      gCtx.restore();
+    }
+
     if (graphData.length < 2) {
       gCtx.fillStyle = "#8fa0b5";
       gCtx.font = "12px Pretendard, sans-serif";
-      gCtx.fillText("데이터 수집 중...", padL + 12, padT + phMain / 2);
+      gCtx.fillText(jpT("데이터 수집 중..."), padL + 12, padT + phMain / 2);
       return;
     }
 
@@ -5934,9 +7669,17 @@
     if (_passDoneMark === cur) return false;
     if (cur >= (Number(mpTotal) || 1)) return false;
     _passDoneMark = cur;
-    const nextPass = cur + 1;
     state.running = false;
     saveKey("running", false);
+    /* 수동: 그 자리에서 아크만 끄고 정지 — 다음 패스로 넘기지 않는다 */
+    if (mpMode === "manual") {
+      mpWaiting = false;
+      saveKey("curDist", state.curDist);
+      saveKey("weldSec", state.weldSec);
+      renderMain();
+      return false;
+    }
+    const nextPass = cur + 1;
     state.passNo = nextPass;
     saveKey("passNo", nextPass);
     loadPassData(nextPass);
@@ -5945,6 +7688,16 @@
     saveKey("curDist", 0);
     saveKey("weldSec", 0);
     if (typeof setPassFlash === "function") setPassFlash(nextPass);
+    if (mpMode === "auto") {
+      /* 자동: 대기 없이 곧바로 다음 패스로 이어서 */
+      mpWaiting = false;
+      state.running = true;
+      saveKey("running", true);
+    } else {
+      /* 세미오토: 다음 패스 시작 위치로 복귀해 START를 기다린다 */
+      mpWaiting = true;
+      state.running = false;
+    }
     renderMain();
     return true;
   }
@@ -5960,8 +7713,14 @@
   setInterval(() => {
     const el = document.getElementById("topSubText");
     if (!el) return;
-    if (Date.now() < _passFlashUntil) {
+    if (mpWaiting) {
+      el.textContent = `PASS ${pad(state.passNo, 2)} 대기 · START`;
+    } else if (Date.now() < _passFlashUntil) {
       el.textContent = `PASS ${pad(window.__passFlashNo || 1, 2)} 준비 대기`;
+    } else if (state.C05 === "ON" && state.running && state.stickOutHold) {
+      el.textContent = `STICK-OUT 대기 · ${state.stickOutLevel}A < ${state.stickOutStart}A`;
+    } else if (state.C05 === "ON") {
+      el.textContent = `STICK-OUT · 출발 ${stickOutStartA()}A`;
     } else if (state.tab === "main") {
       el.textContent = "Ver 1.0";
     }
@@ -5975,8 +7734,20 @@
     const dt = Math.min(5, Math.max(0, (now - _weldLast) / 1000));
     _weldLast = now;
     if (state.running) {
+      /* 스틱아웃: 설정 전류 + 오프셋에 도달해야 주행, 못 미치면 그 자리에서 대기 */
+      let gate = true;
+      if (state.C05 === "ON") {
+        const startA = stickOutStartA();
+        const liveA = simArcCurrent();
+        gate = liveA >= startA;
+        state.stickOutLevel = Math.round(liveA);
+        state.stickOutStart = startA;
+        state.stickOutHold = !gate;
+      } else if (state.stickOutHold) {
+        state.stickOutHold = false;
+      }
       const lspTick = getLiveTravelSpeed();
-      const stepMm = (lspTick.speed / 60) * dt;
+      const stepMm = gate ? (lspTick.speed / 60) * dt : 0;
       const nextDist = (Number(state.curDist) || 0) + stepMm;
       state.curDist = nextDist;
       const before = Number(state.weldSec) || 0;
@@ -6076,8 +7847,15 @@
     { name: "20. 마린 조선 블루", bg:"#042f49", bezel:"#075985", screen:"#083b5c", card:"#0c4a6e", sub:"#0369a1", border:"#7dd3fc", text:"#ffffff", muted:"#e0f2fe", accent:"#fde047", afg:"#042f49", lbl:"#fef08a", lbl2:"#86efac" }
   ];
 
-  let curTheme = loadKey("themeIdx", 0);
-  if (typeof curTheme !== "number" || curTheme < 0 || curTheme >= THEMES.length) curTheme = 0;
+  /* 69: 처음 열 때는 항상 11. 옵시디언 골드로 뜨고, 사용자가 테마 버튼/시트로 바꾸면 그 선택을 저장한다 */
+  const THEME_DEFAULT_IDX = 10;
+  let curTheme = loadKey("themeIdx", THEME_DEFAULT_IDX);
+  if (typeof curTheme !== "number" || curTheme < 0 || curTheme >= THEMES.length) curTheme = THEME_DEFAULT_IDX;
+  if (!loadKey("themeDefault69", false)) {
+    curTheme = THEME_DEFAULT_IDX;
+    saveKey("themeIdx", THEME_DEFAULT_IDX);
+    saveKey("themeDefault69", true);
+  }
 
   function applyTheme(idx) {
     curTheme = idx;
@@ -6464,12 +8242,14 @@
       return _fitCtx.measureText(txt).width;
     } catch (_) { return txt.length * px * 0.62; }
   }
-  function _fitFont(el, maxW, maxH, minPx, maxPx) {
+  function _fitFont(el, maxW, maxH, minPx, maxPx, lsEm) {
     if (!el) return;
     const txt = (el.textContent || "").trim();
     if (!txt) return;
     let px = Math.min(maxPx, maxH);
-    const w = _textW(txt, px);
+    /* CSS letter-spacing(em 단위)만큼 실제 글자 폭이 줄어드는 것을 반영 */
+    const spanW = (p) => Math.max(1, _textW(txt, p) + (lsEm || 0) * p * Math.max(0, txt.length - 1));
+    let w = spanW(px);
     if (w > maxW && w > 0) px = px * (maxW / w);
     px = Math.max(minPx, Math.min(maxPx, px));
     el.style.setProperty("font-size", px.toFixed(1) + "px", "important");
@@ -6482,9 +8262,24 @@
       const step = box.querySelector(".step-col");
       const cs = getComputedStyle(box);
       const innerW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const availW = innerW - (step ? step.offsetWidth : 0) - 6 - (unit ? unit.offsetWidth : 0) - 2;
-      const availH = (step && step.offsetHeight > 0) ? step.offsetHeight : 26;
-      _fitFont(num, availW, availH, 14, 40);
+      let availW, availH;
+      if (step) {
+        /* 예전 세로 스텝칼럼 구조(다른 모드 호환) */
+        availW = innerW - step.offsetWidth - 6 - (unit ? unit.offsetWidth : 0) - 2;
+        availH = (step.offsetHeight > 0) ? step.offsetHeight : 26;
+      } else {
+        /* 76: 값 한 줄 ▼ 값+단위 ▲ (화살표 가로 배치) */
+        const row = box.querySelector(".big-row");
+        const btns = box.querySelectorAll(".cv-step");
+        let bw = 0, bh = 0;
+        btns.forEach(function (b) { bw += b.offsetWidth; bh = Math.max(bh, b.offsetHeight); });
+        const rowCs = row ? getComputedStyle(row) : null;
+        const gap = rowCs ? (parseFloat(rowCs.columnGap) || parseFloat(rowCs.gap) || 0) : 0;
+        const rowMinH = rowCs ? (parseFloat(rowCs.minHeight) || 0) : 0;
+        availW = innerW - bw - gap * 2 - 4 - (unit ? unit.offsetWidth : 0) - 2;
+        availH = Math.max(bh, rowMinH, 26);
+      }
+      _fitFont(num, availW, availH, 14, 54, -0.04);
     });
     /* 주행속도(숫자 밑 단위) · 위빙폭/위빙속도(숫자 옆 단위) */
     [["val-travelSpeed", "box-travelSpeed", true], ["val-weaveWidth", "box-weaveWidth", false],
@@ -6502,7 +8297,7 @@
       const availW = innerW - (step ? step.offsetWidth : 0) - 8 - (stacked ? 0 : unitW + 3);
       let availH = (step && step.offsetHeight > 0) ? step.offsetHeight : 26;
       if (stacked) availH -= (unitH + 2);
-      _fitFont(el, availW, availH, 10, 30);
+      _fitFont(el, availW, availH, 10, 34, -0.03);
     });
     /* 모드 숫자: 옆 그림(modeSvg) 높이 기준 */
     const modeNum = document.getElementById("val-mode"), modeSvg = document.getElementById("modeSvg");
@@ -6606,7 +8401,7 @@
   const I18N = {
     ko: {
       btn: "한",
-      tabMain: "MAIN", tabSet: "SETTING (20)", tab232: "232 모니터", tabGraph: "그래프", tabCam: "카메라",
+      tabMain: "MAIN", tabSet: "SETTING (25)", tab232: "232 모니터", tabGraph: "그래프", tabCam: "카메라", tabMulti: "멀티패스",
       current: "전류 (Current)", voltage: "전압 (Voltage)", travel: "주행 (Travel)",
       setDist: "설정거리", curDist: "현재거리", weldTime: "용접시간",
       mirrorOn: "미러 ON", mirrorOff: "미러 OFF",
@@ -6617,11 +8412,16 @@
       dirH: "좌우", dirV: "상하", micoTitle: "위빙 기법 12종",
       footer: "▲ ▼ 화살표로 바로 조절하거나 숫자 칸을 눌러 직접 입력", editReq: "수정 요청하기",
       gRun: "실시간 출력 파형 (RUN 활성)", gPause: "파형 일시정지됨", gWait: "대기 중 (RUN 시작 시 기록 활성화)",
-      gLiveOn: "기록중", gLiveOff: "일시정지", gClear: "초기화", gCsv: "CSV 저장"
+      gLiveOn: "기록중", gLiveOff: "일시정지", gClear: "초기화", gCsv: "CSV 저장",
+      modeManual: "수동", modeSemi: "세미오토", modeAuto: "자동",
+      ctlLine: "컨트롤 라인", dispLabel: "디스플레이", weaveMax: "위빙 최고",
+      axisY: "Y축", axisR: "R축", secN: "구간", editTxt: "편집",
+      redHint: "감속비", maxHint: "최고", stackHint: "1~100 · 스택 400펄스",
+      wA: "전류", wV: "전압", wS: "속도", startA: "출발", wpm: "회/분", pitch: "피치"
     },
     en: {
       btn: "EN",
-      tabMain: "MAIN", tabSet: "SETTING (20)", tab232: "232 Monitor", tabGraph: "Graph", tabCam: "Camera",
+      tabMain: "MAIN", tabSet: "SETTING (25)", tab232: "232 Monitor", tabGraph: "Graph", tabCam: "Camera", tabMulti: "Multi-Pass",
       current: "Current", voltage: "Voltage", travel: "Travel",
       setDist: "Set Dist", curDist: "Cur Dist", weldTime: "Weld Time",
       mirrorOn: "Mirror ON", mirrorOff: "Mirror OFF",
@@ -6632,11 +8432,16 @@
       dirH: "L/R", dirV: "U/D", micoTitle: "Weave pattern (12)",
       footer: "Use ▲▼ arrows or tap any number to edit", editReq: "Request Edit",
       gRun: "Live Waveform (RUN Active)", gPause: "Waveform Paused", gWait: "Standby (Records on RUN)",
-      gLiveOn: "Recording", gLiveOff: "Paused", gClear: "Clear", gCsv: "Export CSV"
+      gLiveOn: "Recording", gLiveOff: "Paused", gClear: "Clear", gCsv: "Export CSV",
+      modeManual: "Manual", modeSemi: "Semi-Auto", modeAuto: "Auto",
+      ctlLine: "Control line", dispLabel: "Display", weaveMax: "Weave max",
+      axisY: "Y axis", axisR: "R axis", secN: "levels", editTxt: "Edit",
+      redHint: "ratio", maxHint: "max", stackHint: "1~100 · 400 pulse stack",
+      wA: "Current", wV: "Voltage", wS: "Speed", startA: "Start", wpm: "/min", pitch: "pitch"
     },
     jp: {
       btn: "日",
-      tabMain: "メイン", tabSet: "設定 (20)", tab232: "232モニタ", tabGraph: "グラフ", tabCam: "カメラ",
+      tabMain: "メイン", tabSet: "設定 (25)", tab232: "232モニタ", tabGraph: "グラフ", tabCam: "カメラ", tabMulti: "マルチパス",
       current: "電流", voltage: "電圧", travel: "走行",
       setDist: "設定距離", curDist: "現在距離", weldTime: "溶接時間",
       mirrorOn: "ミラー ON", mirrorOff: "ミラー OFF",
@@ -6647,11 +8452,16 @@
       dirH: "左右", dirV: "上下", micoTitle: "ウィービング図形 (12)",
       footer: "▲▼ボタンまたは数値タップで入力", editReq: "修正依頼",
       gRun: "リアルタイム波形 (RUN中)", gPause: "波形一時停止", gWait: "待機中 (RUN開始で記録)",
-      gLiveOn: "記録中", gLiveOff: "一時停止", gClear: "クリア", gCsv: "CSV保存"
+      gLiveOn: "記録中", gLiveOff: "一時停止", gClear: "クリア", gCsv: "CSV保存",
+      modeManual: "手動", modeSemi: "セミオート", modeAuto: "自動",
+      ctlLine: "制御ライン", dispLabel: "表示", weaveMax: "ウィーブ最高",
+      axisY: "Y軸", axisR: "R軸", secN: "区間", editTxt: "編集",
+      redHint: "減速比", maxHint: "最高", stackHint: "1~100 · 400パルス",
+      wA: "電流", wV: "電圧", wS: "速度", startA: "起動", wpm: "回/分", pitch: "ピッチ"
     },
     cn: {
       btn: "中",
-      tabMain: "主界面", tabSet: "参数 (20)", tab232: "232监控", tabGraph: "波形图", tabCam: "摄像头",
+      tabMain: "主界面", tabSet: "参数 (20)", tab232: "232监控", tabGraph: "波形图", tabCam: "摄像头", tabMulti: "多道焊",
       current: "电流", voltage: "电压", travel: "行走",
       setDist: "设定距离", curDist: "当前距离", weldTime: "焊接时间",
       mirrorOn: "镜像 ON", mirrorOff: "镜像 OFF",
@@ -6662,18 +8472,255 @@
       dirH: "左右", dirV: "上下", micoTitle: "摆动图案 (12)",
       footer: "点击▲▼箭头或数字框直接输入", editReq: "请求修改",
       gRun: "实时输出波形 (运行中)", gPause: "波形已暂停", gWait: "待机中 (启动RUN后记录)",
-      gLiveOn: "记录中", gLiveOff: "已暂停", gClear: "清零", gCsv: "导出CSV"
+      gLiveOn: "记录中", gLiveOff: "已暂停", gClear: "清零", gCsv: "导出CSV",
+      modeManual: "手动", modeSemi: "半自动", modeAuto: "自动",
+      ctlLine: "控制线", dispLabel: "显示", weaveMax: "摆动最高",
+      axisY: "Y轴", axisR: "R轴", secN: "段", editTxt: "编辑",
+      redHint: "减速比", maxHint: "最高", stackHint: "1~100 · 400脉冲",
+      wA: "电流", wV: "电压", wS: "速度", startA: "启动", wpm: "次/分", pitch: "螺距"
     }
   };
 
   let curLang = loadKey("lang", "ko");
   if (!I18N[curLang]) curLang = "ko";
 
+  /* ================================================================
+     ==== 76: 일본어(jp) 모드 UI 문구 사전 ====
+     앱 언어 키는 LANGS = ["ko","en","jp","cn"] (jp) 인데, 설정·멀티패스·232·그래프·
+     카메라 탭 문구는 한국어로 박혀 있어 일본어 모드에서도 한국어/영어가 남았다.
+     jp 모드일 때만 아래 사전·규칙으로 화면의 문구를 일본어로 바꿔 보여 준다.
+     (ko/en/cn 모드는 기존 그대로)
+     ================================================================ */
+  const JP_UI = {
+    /* 공통 chrome */
+    "멀티패스": "マルチパス",
+    "배치": "配置", "배치중": "配置中",
+    "노브": "ノブ",
+    "Parameter": "パラメータ",
+    "25 ITEMS": "25項目",
+    "초기화": "初期化", "완료": "完了",
+    "표": "表",
+    "SETTING": "設定",
+    "배치 편집 · 박스를 끌면 순서가 바뀌고, 오른쪽 파란 손잡이로 폭·높이 조절": "配置編集 · ボックスをドラッグで順番変更、右の青いハンドルで幅・高さ調整",
+    "박스 선택": "ボックス選択", "닫기": "閉じる",
+    /* 설정(SETTING) 탭 */
+    "Stick-Out": "スティックアウト",
+    "다리": "脚長",
+    "레벨": "レベル", "전류 %": "電流 %", "전압 %": "電圧 %", "속도 %": "速度 %",
+    "＋ 레벨": "＋ レベル", "− 레벨": "− レベル",
+    "C03 구간별 조절": "C03 区間別調整",
+    "취소": "キャンセル", "확인": "確定",
+    "Current 설정": "Current 設定", "Voltage 설정": "Voltage 設定",
+    "PASS NO.": "PASS NO.",
+    "설정거리 (Set Distance)": "設定距離 (Set Distance)",
+    "레이저 V X 보정": "レーザーV X補正", "레이저 V Y 보정": "レーザーV Y補正",
+    "야간 모드 흰색 기준(0=자동)": "夜間モード白色基準(0=自動)",
+    "토치 끝단 ~ 용접점 거리": "トーチ先端 ~ 溶接点距離",
+    "카메라 전체 시야 폭": "カメラ全視野幅",
+    /* 멀티패스(MULTI) 탭 */
+    "각도": "角度", "(센터)": "(中央)",
+    "루트갭": "ルートギャップ", "루트페이스": "ルートフェース",
+    "전류": "電流", "전압": "電圧", "속도": "速度",
+    "개방각": "開先角", "전력": "電力", "입열": "入熱",
+    "층": "層", "볼록": "凸", "오목": "凹", "평면": "平", "완성": "完成",
+    "패스 ▲": "パス ▲", "패스 ▼": "パス ▼",
+    "용접 완료": "溶接完了", "현재 패스": "現在パス", "남은 패스": "残りパス",
+    "비드를 누르면 그 패스로 이동합니다": "ビードを押すとそのパスへ移動します",
+    "V형": "V形", "X형": "X形", "U형": "U形", "J형": "J形", "K형": "K形", "L형": "L形", "I형": "I形",
+    "필렛": "フィレット", "겹치기": "重ね継ぎ手", "육성": "肉盛",
+    "아래보기": "下向き", "수평": "水平", "수직": "垂直", "위보기": "上向き",
+    "관 고정": "管固定", "45° 경사관": "傾斜管", "45°+링": "45°+環",
+    "필렛 아래": "すみ肉下", "필렛 수평": "すみ肉横", "필렛 수직": "すみ肉縦", "필렛 위": "すみ肉上",
+    "좌측": "左側", "양쪽": "両側", "우측": "右側",
+    "V홈": "V開先", "X홈": "X開先", "U홈": "U開先", "J홈": "J開先", "K홈": "K開先", "L홈": "L開先", "I홈": "I開先",
+    "양면 개선": "両面開先", "둥근 바닥": "丸底", "한쪽 J곡선": "片側Jカーブ",
+    "K 개선(양면)": "K開先(両面)", "단면 베벨": "片側ベベル", "맞대기 직선": "突合せ直線", "표면 육성": "表面肉盛",
+    "Convex(볼록)": "Convex(凸)", "Concave(오목)": "Concave(凹)", "Flush(평면)": "Flush(平)",
+    "세라믹 백킹": "セラミック裏当て", "모재": "母材",
+    /* 232 모니터 */
+    "실시간 수신": "リアルタイム受信", "일시정지": "一時停止",
+    "TX 폴링": "TXポーリング", "TX 설정전송": "TX設定送信",
+    "표시 전체": "表示 全体", "표시 HEX만": "表示 HEXのみ", "표시 해석만": "表示 解析のみ", "표시 OFF": "表示 OFF",
+    "지우기": "消去", "RX 점멸": "RX点滅", "TX 점멸": "TX点滅",
+    "RX 전류 (Current)": "RX 電流 (Current)", "RX 전압 (Voltage)": "RX 電圧 (Voltage)",
+    "장비 상태": "装置状態", "패킷 RX / TX / ERR": "パケット RX / TX / ERR", "전송": "送信",
+    "RS-232 대기 · H600S 8N1": "RS-232 待機 · H600S 8N1",
+    "패킷 표시 OFF — [표시 OFF] 버튼을 눌러 다시 켜세요": "パケット表示 OFF — [表示 OFF] ボタンを押して再度オンにしてください",
+    "(해석 없음)": "(解析なし)", "(HEX 형식 오류)": "(HEX形式エラー)",
+    /* 그래프 */
+    "전류 (A)": "電流 (A)", "전압 (V)": "電圧 (V)",
+    "주행속도 (cm/m)": "走行速度 (cm/m)", "위빙 위치 (mm)": "ウィーブ位置 (mm)",
+    "누적 샘플 / 평균전류": "累積サンプル / 平均電流",
+    "데이터 수집 중...": "データ収集中...", "mm · L/R 정지점": "mm · L/R 停止点",
+    "실시간 출력 파형 (1초 샘플링)": "リアルタイム出力波形 (1秒サンプリング)",
+    /* 카메라 */
+    "레이저": "レーザー", "V: 따라감": "V: 追従", "V: 중앙고정": "V: 中央固定", "V 센터정렬": "V センター整列",
+    "가이드선": "ガイド線", "추적: 흰색끝단": "追跡: 白色先端", "추적: 얼굴": "追跡: 顔",
+    "야간: ON": "夜間: ON", "야간: OFF": "夜間: OFF",
+    "크기: 자동": "サイズ: 自動",
+    "기준−": "基準−", "기준+": "基準+", "기준 자동": "基準 自動",
+    "반전: ON": "反転: ON", "반전: OFF": "反転: OFF",
+    "사진/촬영": "写真/撮影", "연결": "接続", "연결해제": "切断",
+    "이음부 오프셋 (Offset X)": "継手部オフセット (Offset X)",
+    "높이 오프셋 (Offset Y)": "高さオフセット (Offset Y)",
+    "토치 각도 (수직 90°=0°)": "トーチ角度 (垂直90°=0°)",
+    "갭 폭 (Gap Width)": "ギャップ幅 (Gap Width)",
+    "프레임 / 지연": "フレーム / 遅延", "연동 출력 (A / V)": "連動出力 (A / V)",
+    "모의 비전 피드 (실장비 연결 대기)": "模擬ビジョンフィード (実機接続待機)",
+    "모의 비전 피드 (연결 해제됨)": "模擬ビジョンフィード (接続解除)",
+    "모의 비전 피드 연결됨 (RUN 시 실시간 추적)": "模擬ビジョンフィード接続済み (RUN時リアルタイム追跡)",
+    "휴대폰 카메라 (후면)": "スマホカメラ (背面)",
+    "PC 웹캠 / USB 카메라": "PC Webcam / USBカメラ",
+    "시뮬레이션 (비전)": "シミュレーション (ビジョン)",
+    "ONJ 비전 (TCP/RTSP)": "ONJビジョン (TCP/RTSP)",
+    "MJPEG 스트림 (HTTP)": "MJPEGストリーム (HTTP)",
+    "USB / UVC (안드로이드)": "USB / UVC (Android)",
+    "감지된 카메라 없음": "検出されたカメラなし",
+    "물체 먼저 비추세요": "先に物体を映してください",
+    "사진 로드 완료 (레이저·가이드 오버레이)": "写真ロード完了 (レーザー・ガイドオーバーレイ)",
+    "휴대폰 후면 카메라 실시간 연결됨": "スマホ背面カメラ リアルタイム接続済み",
+    "실시간 스트림 연결됨": "リアルタイムストリーム接続済み",
+    "PCB": "PCB"
+  };
+  const JP_CONTOUR = { "Convex(볼록)": "Convex(凸)", "Concave(오목)": "Concave(凹)", "Flush(평면)": "Flush(平)" };
+  const JP_JOINTISH = /^(V홈|X홈|U홈|J홈|K홈|L홈|I홈|겹치기|육성)/;
+  const JP_RULES = [
+    [/^다음 패스 대기 · (.+)$/, "次パス待機 · $1"],
+    [/^용접 중 · (.+)$/, function (m, a) { return "溶接中 · " + jpT(a); }],
+    [/^(.+?) 용접 중 · (.+)$/, function (m, a, b) { return jpT(a) + " 溶接中 · " + b; }],
+    [/^(.+?) (Convex\(볼록\)|Concave\(오목\)|Flush\(평면\)) · (.+)$/, function (m, a, c, b) { return jpT(a) + " " + (JP_CONTOUR[c] || c) + " · " + b; }],
+    [/^(.+?) · (.+)$/, function (m, a, b) {
+      if (JP_UI[a] || JP_JOINTISH.test(a) || /^필렛/.test(a)) return jpT(a) + " · " + b;
+      if (JP_UI[b]) return a + " · " + JP_UI[b];
+      return m;
+    }],
+    [/^한쪽 (.+)$/, "片側 $1"],
+    [/^필렛 (L\+R|L|R) (.+)$/, "フィレット $1 $2"],
+    [/^필렛 (좌측|양쪽|우측)$/, "フィレット $1"],
+    [/^겹치기 (.+)$/, "重ね継ぎ手 $1"],
+    [/^PASS (.+) 대기 · START$/, "PASS $1 待機 · START"],
+    [/^PASS (.+) 준비 대기$/, "PASS $1 準備待機"],
+    [/^STICK-OUT 대기 · (.+)$/, "STICK-OUT 待機 · $1"],
+    [/^STICK-OUT · 출발 (.+)$/, "STICK-OUT · 起動 $1"],
+    [/^(\d+) \/ 100 레벨$/, "$1 / 100 レベル"],
+    [/^L(\d+) (전류|전압|속도) %$/, "L$1 $2 %"],
+    [/^(\d+)건 \/ (.+)$/, "$1件 / $2"],
+    [/^줄 (\d+)$/, "行 $1"],
+    [/^RS-232 수신 중 · (.+)$/, "RS-232 受信中 · $1"],
+    [/^RS-232 일시정지 · (.+)$/, "RS-232 一時停止 · $1"],
+    [/^Wi-Fi TCP 수신 중 · (.+)$/, "Wi-Fi TCP 受信中 · $1"],
+    [/^Wi-Fi TCP 일시정지 · (.+)$/, "Wi-Fi TCP 一時停止 · $1"],
+    [/^Wi-Fi 연결됨 · (.+)$/, "Wi-Fi 接続済み · $1"],
+    [/^(.+?) · REQ 상태요청 \(폴링\) · (.+)$/, "$1 · REQ 状態要求 (ポーリング) · $2"],
+    [/^REQ 상태요청 \(폴링\) · (.+)$/, "REQ 状態要求 (ポーリング) · $1"],
+    [/^PC 카메라 연결 실패: (.+?) — 권한 허용\/장치 연결 확인$/, "PCカメラ接続失敗: $1 — 権限許可/装置接続確認"],
+    [/^PC 카메라 연결 실패: (.+)$/, "PCカメラ接続失敗: $1"],
+    [/^기준 (.+)$/, "基準 $1"],
+    [/^시야: (.+)$/, "視野: $1"],
+    [/^크기: (.+)$/, "サイズ: $1"],
+    [/^끝단: (.+)$/, "先端: $1"],
+    [/^야간: (.+)$/, "夜間: $1"],
+    [/^반전: (.+)$/, "反転: $1"],
+    [/^추적: (.+)$/, function (m, a) { return "追跡: " + (JP_UI[a] || a); }],
+    [/^용접점 (.+)$/, "溶接点 $1"],
+    [/^카메라 (\d+)$/, "カメラ $1"]
+  ];
+  function _jpOn() {
+    /* 스크립트 초반(초기 렌더)에는 let curLang 이 아직 초기화 전(TDZ)이라 try로 막는다 */
+    try { return curLang === "jp"; } catch (_) { return false; }
+  }
+  function jpT(s) {
+    if (!_jpOn()) return s;
+    const t = String(s);
+    if (Object.prototype.hasOwnProperty.call(JP_UI, t)) return JP_UI[t];
+    for (let i = 0; i < JP_RULES.length; i++) {
+      const r = JP_RULES[i];
+      if (r[0].test(t)) {
+        const out = t.replace(r[0], r[1]);
+        if (out !== t) return out;
+      }
+    }
+    return t;
+  }
+  /* ---- jp 모드일 때 DOM 문구를 사전대로 바꾸는 도우미 (동적 렌더·상태 갱신도 따라간다) ---- */
+  const _jpNodeMap = new Map();
+  const _jpAttrList = [];
+  function _jpApplyTextNode(n) {
+    if (!n || n.nodeType !== 3) return;
+    const raw = n.nodeValue;
+    if (raw == null) return;
+    const key = raw.trim();
+    if (!key) return;
+    const tr = jpT(key);
+    if (tr === key || raw === tr) return;
+    if (_jpOn()) {
+      if (!_jpNodeMap.has(n)) _jpNodeMap.set(n, raw);
+      n.nodeValue = raw.replace(key, tr);
+    }
+  }
+  function _jpApplyAttr(el) {
+    if (!el || !el.getAttribute) return;
+    ["placeholder", "title", "aria-label"].forEach(function (a) {
+      const v = el.getAttribute(a);
+      if (!v) return;
+      const key = v.trim();
+      const tr = jpT(key);
+      if (tr === key || v === tr) return;
+      if (_jpOn()) {
+        let rec = _jpAttrList.find(function (r) { return r.el === el && r.a === a; });
+        if (!rec) { rec = { el: el, a: a, ko: v }; _jpAttrList.push(rec); }
+        el.setAttribute(a, tr);
+      }
+    });
+  }
+  function jpApplyDom(root) {
+    if (!_jpOn() || !root) return;
+    if (root.nodeType === 3) { _jpApplyTextNode(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const list = []; let n; while ((n = w.nextNode())) list.push(n);
+    list.forEach(_jpApplyTextNode);
+    if (root.querySelectorAll) {
+      if (root.nodeType === 1) _jpApplyAttr(root);
+      root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(_jpApplyAttr);
+    }
+  }
+  function jpRestoreDom() {
+    _jpNodeMap.forEach(function (ko, node) {
+      try { if (node.nodeValue !== ko) node.nodeValue = ko; } catch (_) {}
+    });
+    _jpNodeMap.clear();
+    _jpAttrList.forEach(function (r) { try { r.el.setAttribute(r.a, r.ko); } catch (_) {} });
+    _jpAttrList.length = 0;
+  }
+  (function _jpObserve() {
+    try {
+      const obs = new MutationObserver(function (muts) {
+        if (!_jpOn()) return;
+        for (let i = 0; i < muts.length; i++) {
+          const m = muts[i];
+          if (m.type === "characterData") _jpApplyTextNode(m.target);
+          else if (m.type === "childList") m.addedNodes.forEach(function (nd) { jpApplyDom(nd); });
+          else if (m.type === "attributes") _jpApplyAttr(m.target);
+        }
+        if (_jpNodeMap.size > 3000) {
+          _jpNodeMap.forEach(function (ko, node) { if (!node.isConnected) _jpNodeMap.delete(node); });
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label"] });
+    } catch (_) {}
+  })();
+
   function applyLang(lang) {
+    /* 76: jp -> 다른 언어로 전환할 때 사전으로 바꿔 둔 문구를 원래 한국어로 되돌린다 */
+    if (curLang === "jp" && lang !== "jp") jpRestoreDom();
     curLang = lang;
+    document.body.dataset.lang = lang;
     saveKey("lang", lang);
     const L = I18N[lang];
     document.getElementById("btnLang").textContent = L.btn;
+    document.getElementById("btnLang").style.display = "";
+    document.getElementById("btnLang").style.visibility = state.tab === "setting" ? "" : "hidden";
     document.getElementById("tabMainBtn").textContent = L.tabMain;
     document.getElementById("tabSettingBtn").textContent = L.tabSet;
     document.getElementById("tabRs232Btn").textContent = L.tab232;
@@ -6701,7 +8748,13 @@
     document.getElementById("graphClearBtn").textContent = L.gClear;
     document.getElementById("graphCsvBtn").textContent = L.gCsv;
     document.getElementById("graphStatusText").textContent = state.running ? (graphLive ? L.gRun : L.gPause) : L.gWait;
+    const modeTxt = { manual: L.modeManual, semi: L.modeSemi, auto: L.modeAuto };
+    document.querySelectorAll("#mpModeSeg button[data-mode], #mpModeSeg2 button[data-mode]").forEach(b => {
+      b.textContent = modeTxt[b.dataset.mode] || b.textContent;
+    });
     renderMain();
+    if (typeof renderSettings === "function") renderSettings();
+    if (lang === "jp") jpApplyDom(document.body);
   }
 
   document.getElementById("btnLang").onclick = () => {
@@ -7726,7 +9779,7 @@
           cCtx.fillStyle = "rgba(251, 146, 60, 1)";
           cCtx.beginPath(); cCtx.arc(wx, wy, 2.6, 0, Math.PI * 2); cCtx.fill();
           cCtx.font = "bold 9px 'JetBrains Mono', monospace";
-          cCtx.fillText(`용접점 ${tipOffsetMm}mm`, Math.min(w - 78, wx + 10), wy + 3.5);
+          cCtx.fillText(jpT(`용접점 ${tipOffsetMm}mm`), Math.min(w - 78, wx + 10), wy + 3.5);
           cCtx.restore();
         }
       }
@@ -8151,7 +10204,7 @@
   if (!boxLayout.size) boxLayout.size = {};
 
   function layoutParents() {
-    return ["colLeft", "colRight", "bottomPair", "topRightPair"]
+    return ["cvBlock", "colLeft", "colRight", "bottomPair", "topRightPair"]
       .map(id => document.getElementById(id)).filter(Boolean);
   }
   function layoutItems() {
@@ -8207,7 +10260,10 @@
       if (!p) return;
       (boxLayout.order[pid] || []).forEach(id => {
         const el = document.getElementById(id);
-        if (el) p.appendChild(el);
+        if (!el) return;
+        /* 76: 전류·전압 카드는 cvBlock 소속 고정 (예전 저장 배치가 colLeft로 되돌리지 않게) */
+        if ((id === "box-current" || id === "box-voltage") && p.id !== "cvBlock") return;
+        p.appendChild(el);
       });
     });
     layoutItems().forEach(el => {
@@ -8444,11 +10500,7 @@
     const bigSvg = document.getElementById("mpSvgBig");
     if (srcSvg && bigSvg && srcSvg.dataset.mirrored !== "1") {
       srcSvg.dataset.mirrored = "1";
-      const sync = function () { bigSvg.innerHTML = srcSvg.innerHTML; };
-      try {
-        new MutationObserver(sync).observe(srcSvg, { childList: true, subtree: true, attributes: true, characterData: true });
-      } catch (_) {}
-      sync();
+      /* 확대 도해는 renderMultiPass()가 따로 그린다(클립 id가 겹치지 않도록) */
       bigSvg.addEventListener("click", function (ev) {
         const bead = ev.target.closest(".mp-bead");
         if (!bead) return;
@@ -8472,116 +10524,15 @@
     }
   }
 
-  let camMiniEl = null, camMiniCv = null, camMiniCtx = null, camMiniLbl = null;
-  let camMiniOn = loadKey("camMiniOn", true) !== false;
-  let camMiniTouch = { dragging: false };
-  function buildCamMini() {
-    if (camMiniEl) return;
-    camMiniEl = document.createElement("div");
-    camMiniEl.id = "camMini";
-    camMiniEl.style.cssText = "position:fixed;right:10px;bottom:96px;width:176px;z-index:9999;border-radius:10px;overflow:hidden;border:1.5px solid #38bdf8;box-shadow:0 8px 22px rgba(0,0,0,.6);background:#000;display:none";
-    camMiniEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;height:19px;padding:0 5px;background:rgba(3,10,16,.94);font:600 9px \'JetBrains Mono\',monospace;color:#38bdf8;letter-spacing:.4px">'
-      + '<span id="camMiniLbl" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:142px">CAM · LIVE</span>'
-      + '<span id="camMiniClose" style="color:#94a3b8;font-size:13px;line-height:1;padding:0 2px;cursor:pointer">×</span></div>'
-      + '<canvas id="camMiniCanvas" width="352" height="208" style="display:block;width:100%;height:104px"></canvas>';
-    document.body.appendChild(camMiniEl);
-    camMiniCv = camMiniEl.querySelector("#camMiniCanvas");
-    camMiniCtx = camMiniCv ? camMiniCv.getContext("2d") : null;
-    camMiniLbl = camMiniEl.querySelector("#camMiniLbl");
-    if (camMiniCv) camMiniCv.onclick = () => { switchTab("camera"); };
-    const cl = camMiniEl.querySelector("#camMiniClose");
-    if (cl) cl.onclick = (e) => {
-      e.stopPropagation();
-      camMiniOn = false;
-      saveKey("camMiniOn", false);
-      renderCamMiniToggle();
-      drawCamMini();
-    };
-    // 끌어서 위치 옮기기
-    const hd = camMiniEl.firstElementChild;
-    hd.style.cursor = "move";
-    hd.addEventListener("pointerdown", (ev) => {
-      camMiniTouch.dragging = true;
-      camMiniTouch.sx = ev.clientX; camMiniTouch.sy = ev.clientY;
-      camMiniTouch.ox = camMiniEl.offsetLeft; camMiniTouch.oy = camMiniEl.offsetTop;
-      try { hd.setPointerCapture(ev.pointerId); } catch (_) {}
-    });
-    hd.addEventListener("pointermove", (ev) => {
-      if (!camMiniTouch.dragging) return;
-      const nx = camMiniTouch.ox + (ev.clientX - camMiniTouch.sx);
-      const ny = camMiniTouch.oy + (ev.clientY - camMiniTouch.sy);
-      camMiniEl.style.left = Math.max(2, Math.min(window.innerWidth - camMiniEl.offsetWidth - 2, nx)) + "px";
-      camMiniEl.style.top = Math.max(2, Math.min(window.innerHeight - camMiniEl.offsetHeight - 2, ny)) + "px";
-      camMiniEl.style.right = "auto"; camMiniEl.style.bottom = "auto";
-    });
-    hd.addEventListener("pointerup", () => { camMiniTouch.dragging = false; });
-  }
-  function renderCamMiniToggle() {
-    const b = document.getElementById("camMiniToggleBtn");
-    if (!b) return;
-    b.textContent = camMiniOn ? "CAM창 ON" : "CAM창 OFF";
-    b.classList.toggle("on", camMiniOn);
-  }
-  function drawCamMini() {
-    buildCamMini();
-    if (!camMiniEl || !camMiniCtx) return;
-    const show = camMiniOn && state.tab !== "camera";
-    camMiniEl.style.display = show ? "block" : "none";
-    if (!show) return;
-    const mw = camMiniCv.width, mh = camMiniCv.height;
-    camMiniCtx.fillStyle = "#000";
-    camMiniCtx.fillRect(0, 0, mw, mh);
-    const src = document.getElementById("camCanvas");
-    if (src && src.width > 1 && src.height > 1) {
-      camMiniCtx.drawImage(src, 0, 0, src.width, src.height, 0, 0, mw, mh);
-    } else if (camVideo && camVideo.videoWidth > 0) {
-      camMiniCtx.save();
-      if (isCamMirrored()) { camMiniCtx.translate(mw, 0); camMiniCtx.scale(-1, 1); }
-      camMiniCtx.drawImage(camVideo, 0, 0, mw, mh);
-      camMiniCtx.restore();
-    } else {
-      camMiniCtx.fillStyle = "#64748b";
-      camMiniCtx.font = "12px 'JetBrains Mono', monospace";
-      camMiniCtx.textAlign = "center";
-      camMiniCtx.fillText("카메라 연결 대기", mw / 2, mh / 2);
-    }
-    if (camMiniLbl) {
-      camMiniLbl.textContent = (camTrackMode === "tip" && tipTrack.active)
-        ? `Y ${state.shiftY.toFixed(1)} Z ${state.shiftZ.toFixed(1)} R ${state.shiftR.toFixed(1)}°`
-        : (camMediaStream ? "CAM · LIVE" : "CAM · OFF");
-    }
-  }
-  // 메인 화면에 켜고 끄는 버튼
-  (function addCamMiniToggle() {
-    const mainEl = document.getElementById("lcdMain");
-    if (!mainEl || document.getElementById("camMiniToggleBtn")) return;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.id = "camMiniToggleBtn";
-    b.className = "rs-mini-btn" + (camMiniOn ? " on" : "");
-    b.textContent = camMiniOn ? "CAM창 ON" : "CAM창 OFF";
-    b.style.cssText = "position:fixed;right:10px;bottom:66px;z-index:9998;font-size:10px;padding:3px 8px;border-radius:8px";
-    b.onclick = () => {
-      camMiniOn = !camMiniOn;
-      saveKey("camMiniOn", camMiniOn);
-      renderCamMiniToggle();
-      drawCamMini();
-    };
-    document.body.appendChild(b);
-  })();
-  setInterval(drawCamMini, 250); // rAF가 멈춰도 미니 창은 계속 갱신
+  /* ==== 76: MAIN 탭 카메라 제거 ====
+     좌상단 카메라 미니창·CAM 확장 오버레이·CAM 버튼은 MAIN에서 삭제.
+     카메라 영상은 카메라 탭(CAM)에서만 보인다. */
+  function drawCamMini() {}           /* 호환용 (호출 지점이 남아 있어도 무해) */
+  function renderCamMiniToggle() {}
 
   let _camRafId = 0;
-  let _camHiddenTick = 0;
   function camRafLoop() {
-    if (camMediaStream && state.tab === "camera") {
-      drawCamera();
-    } else if (camMediaStream) {
-      // 카메라 탭이 아니어도 추적을 계속 돌려 메인 화면 Y/Z 숫자를 실시간으로 맞춘다 (약 20fps)
-      _camHiddenTick = (_camHiddenTick + 1) % 3;
-      if (_camHiddenTick === 0) drawCamera();
-    }
-    drawCamMini();
+    if (camMediaStream && state.tab === "camera") drawCamera();
     _camRafId = requestAnimationFrame(camRafLoop);
   }
   _camRafId = requestAnimationFrame(camRafLoop);
@@ -8718,6 +10669,20 @@
   applyLcdSize(curLcd);
 
   try { setupLayoutEditor(); } catch (e) { console.warn("layout editor", e); }
+
+  /* 76: 좁은 폭(<=380px)에서는 action-trio(INCH/Weld/RUN)를 왼쪽 열 아래로 옮겨 MAIN 한 화면에 맞춤 */
+  function placeActionTrio() {
+    const at = document.querySelector("#lcdMain .action-trio");
+    const colL = document.getElementById("colLeft");
+    const colR = document.getElementById("colRight");
+    if (!at || !colL || !colR) return;
+    const narrow = window.matchMedia("(max-width: 380px)").matches;
+    const target = narrow ? colL : colR;
+    if (at.parentElement !== target) target.appendChild(at);
+  }
+  window.placeActionTrio = placeActionTrio;
+  window.addEventListener("resize", function () { requestAnimationFrame(function () { placeActionTrio(); if (typeof fitNumbers === "function") fitNumbers(); }); });
+  placeActionTrio();
 
   switchTab(state.tab);
 })();

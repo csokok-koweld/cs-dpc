@@ -38,14 +38,14 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/CS-DPC-remote.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/CS-DPC-76.apk
           ls -l dist
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CS-DPC-remote-apk
-          path: dist/CS-DPC-remote.apk
+          name: CS-DPC-76-apk
+          path: dist/CS-DPC-76.apk
           if-no-files-found: error
 
       - name: Create GitHub Release (tag push only)
@@ -54,7 +54,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          gh release create "${TAG}" dist/CS-DPC-remote.apk \
+          gh release create "${TAG}" dist/CS-DPC-76.apk \
             --repo "${GITHUB_REPOSITORY}" \
             --title "CS-DPC 리모트 ${TAG}" \
-            --notes "CS-DPC 리모트 안드로이드 앱 (CS-DPC-68 웹 화면 WebView 래퍼 + ESP32-CAM MJPEG 네트워크 스트림 입력)"
+            --notes "CS-DPC 리모트 안드로이드 앱 (CS-DPC-76 웹 화면 WebView 래퍼 + ESP32-CAM MJPEG 네트워크 스트림 입력)"

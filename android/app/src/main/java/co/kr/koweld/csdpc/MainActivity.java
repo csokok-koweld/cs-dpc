@@ -23,11 +23,11 @@ import android.webkit.WebViewClient;
 
 /**
  * CS-DPC 리모트 — WebView 래퍼.
- * assets/CS-DPC-68.html (CS-DPC-68 원본 + 앱 전용 네트워크 MJPEG 스트림 입력 추가본)을 로드한다.
+ * assets/CS-DPC-76.html (CS-DPC-76 원본 + 앱 전용 네트워크 MJPEG 스트림 입력 추가본)을 로드한다.
  */
 public class MainActivity extends Activity {
     private static final String TAG = "CSDPC";
-    private static final String APP_URL = "file:///android_asset/CS-DPC-68.html";
+    private static final String APP_URL = "file:///android_asset/CS-DPC-76.html";
     private static final String PREFS = "csdpc_prefs";
     private static final int REQ_CAMERA = 1001;
     private static final int REQ_FILE_CHOOSER = 1002;
