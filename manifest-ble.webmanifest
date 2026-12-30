@@ -1,0 +1,36 @@
+{
+  "name": "CS-DPC 88 BLE 리모트",
+  "short_name": "CS-DPC BLE",
+  "description": "청송산업기계 CS-DPC 88 스타일 BLE 양방향 리모트 (7인치 보드 연동)",
+  "lang": "ko",
+  "start_url": "./ble.html",
+  "scope": "./ble.html",
+  "display": "standalone",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "landscape",
+  "background_color": "#0f1318",
+  "theme_color": "#0f1318",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
