@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>CS-DPC 92 BLE 테스트</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:"Malgun Gothic","Segoe UI",sans-serif;margin:0;padding:16px;background:#111;color:#eee}
+  h1{font-size:20px;margin:0 0 10px}
+  button{font-size:18px;padding:12px 20px;border-radius:10px;border:0;background:#3b82f6;color:#fff;margin-right:8px}
+  button:disabled{background:#555}
+  #st{margin:10px 0;font-size:16px;color:#9cf}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:780px}
+  .cell{background:#1e1e1e;border:1px solid #333;border-radius:8px;padding:8px 10px}
+  .k{font-size:12px;color:#999}
+  .v{font-size:22px;font-weight:bold}
+  #raw{margin-top:12px;font-family:Consolas,monospace;font-size:12px;color:#777;max-width:780px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>CS-DPC 92 · 블루투스 연결</h1>
+<button id="btn">CS-DPC92 연결</button>
+<button id="dc" disabled>끊기</button>
+<div id="st">연결 안 됨</div>
+<div class="grid">
+  <div class="cell"><div class="k">상태</div><div class="v" id="v_state">-</div></div>
+  <div class="cell"><div class="k">전류 A</div><div class="v" id="v_amp">-</div></div>
+  <div class="cell"><div class="k">전압 V</div><div class="v" id="v_volt">-</div></div>
+  <div class="cell"><div class="k">이송속도</div><div class="v" id="v_spd">-</div></div>
+  <div class="cell"><div class="k">위빙폭</div><div class="v" id="v_ww">-</div></div>
+  <div class="cell"><div class="k">위빙속도</div><div class="v" id="v_ws">-</div></div>
+  <div class="cell"><div class="k">위치 %</div><div class="v" id="v_pos">-</div></div>
+  <div class="cell"><div class="k">위빙수</div><div class="v" id="v_wc">-</div></div>
+  <div class="cell"><div class="k">피치 mm</div><div class="v" id="v_pitch">-</div></div>
+  <div class="cell"><div class="k">알람</div><div class="v" id="v_alarm">-</div></div>
+  <div class="cell"><div class="k">패스</div><div class="v" id="v_pass">-</div></div>
+  <div class="cell"><div class="k">모드</div><div class="v" id="v_mode">-</div></div>
+</div>
+<div id="raw"></div>
+
+<script>
+const SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const TX  = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const $ = id => document.getElementById(id);
+let dev = null, rxbuf = new Uint8Array(0), frames = 0, lastT = 0;
+
+function setSt(t){ $('st').textContent = t; }
+
+function feed(bytes){
+  const b = new Uint8Array(rxbuf.length + bytes.length);
+  b.set(rxbuf, 0); b.set(bytes, rxbuf.length); rxbuf = b;
+  for(;;){
+    let i = -1;
+    for(let k=0;k+1<rxbuf.length;k++){ if(rxbuf[k]===0xAA && rxbuf[k+1]===0x55){ i=k; break; } }
+    if(i<0){ rxbuf = rxbuf.slice(Math.max(0, rxbuf.length-1)); return; }
+    if(i>0) rxbuf = rxbuf.slice(i);
+    if(rxbuf.length < 4) return;
+    const len = rxbuf[3], total = 4 + len + 4;
+    if(len > 64){ rxbuf = rxbuf.slice(1); continue; }
+    if(rxbuf.length < total) return;
+    const f = rxbuf.slice(0, total);
+    rxbuf = rxbuf.slice(total);
+    if(f[total-2]===0x0D && f[total-1]===0x0A) handle(f[2], f.slice(4, 4+len));
+  }
+}
+
+function u16(d,o){ return (d[o]<<8) | d[o+1]; }
+function i16(d,o){ let v = u16(d,o); return v >= 32768 ? v-65536 : v; }
+
+function handle(cmd, d){
+  if(cmd !== 0x51 || d.length < 20) return;
+  frames++; lastT = Date.now();
+  const st = d[0];
+  $('v_state').textContent = '';
+  $('v_state').textContent = (st&1 ? '용접 ' : '') + (st&2 ? '운전 ' : '') + (st&4 ? '미러' : '') || '대기';
+  $('v_amp').textContent = u16(d,1);
+  $('v_volt').textContent = (u16(d,3)/10).toFixed(1);
+  $('v_spd').textContent = u16(d,5);
+  $('v_ww').textContent = (u16(d,7)/10).toFixed(1);
+  $('v_ws').textContent = u16(d,9);
+  $('v_pos').textContent = (i16(d,11)*2).toFixed(0);
+  $('v_wc').textContent = u16(d,13);
+  $('v_pitch').textContent = (u16(d,15)/100).toFixed(2);
+  $('v_alarm').textContent = d[17];
+  $('v_pass').textContent = d[18];
+  $('v_mode').textContent = d[19];
+  if(frames % 10 === 1) $('raw').textContent = '0x51 ' + Array.from(d).map(x=>x.toString(16).padStart(2,'0')).join(' ') + '  (수신 ' + frames + '회)';
+}
+
+async function connect(){
+  try{
+    if(!navigator.bluetooth){ setSt('이 브라우저는 Web Bluetooth를 지원하지 않아요. 크롬이나 엣지로 열어 주세요.'); return; }
+    setSt('장치 고르는 창이 뜹니다...');
+    dev = await navigator.bluetooth.requestDevice({ filters:[{namePrefix:'CS-DPC'}], optionalServices:[SVC] });
+    dev.addEventListener('gattserverdisconnected', () => { setSt('연결이 끊겼어요. 다시 연결을 누르세요.'); $('dc').disabled = true; });
+    const server = await dev.gatt.connect();
+    const svc = await server.getPrimaryService(SVC);
+    const tx = await svc.getCharacteristic(TX);
+    await tx.startNotifications();
+    tx.addEventListener('characteristicvaluechanged', e => {
+      const dv = e.target.value;
+      feed(new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength));
+    });
+    setSt('연결됨 · ' + (dev.name || 'CS-DPC92') + ' · 상태 기다리는 중...');
+    $('dc').disabled = false;
+    frames = 0;
+  }catch(e){ setSt('연결 실패: ' + e.message); }
+}
+
+$('btn').onclick = connect;
+$('dc').onclick = () => { if(dev && dev.gatt.connected) dev.gatt.disconnect(); };
+
+setInterval(()=>{ if(frames && Date.now()-lastT > 2000) setSt('연결됨 · 상태 수신이 멈췄어요 (' + frames + '회 받음)'); }, 1000);
+</script>
+</body>
+</html>
