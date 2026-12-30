@@ -1,0 +1,21 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+echo === CS-DPC 92 f4b flash COM3 ===
+if not exist "%~dp0f4b_20261230.bin" goto :nofile
+for %%i in ("%~dp0f4b_20261230.bin") do echo size: %%~zi  (must be 1731472)
+echo md5 (must be d94c93b1b2a5186a503d4bb589757993):
+certutil -hashfile "%~dp0f4b_20261230.bin" MD5 | findstr /v ":"
+echo.
+if exist "%~dp0esptool.exe" goto :local
+esptool --chip esp32p4 --port COM3 --baud 230400 write-flash 0x0 "%~dp0f4b_20261230.bin"
+goto :end
+:local
+"%~dp0esptool.exe" --chip esp32p4 --port COM3 --baud 230400 write-flash 0x0 "%~dp0f4b_20261230.bin"
+goto :end
+:nofile
+echo f4b_20261230.bin not found in this folder.
+:end
+echo.
+echo === done ===
+pause
